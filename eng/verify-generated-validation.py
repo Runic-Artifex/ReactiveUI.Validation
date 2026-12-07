@@ -251,6 +251,10 @@ def verify_reflection_observer_failure(code, output, reactive):
                        "extension<TViewModel>(TViewModel)")
 
 
+# One generator build per Roslyn band, oldest first: SDK 10.0.1xx (Roslyn 5.0) and the pinned band (Roslyn 5.9).
+ANALYZER_BANDS = ("roslyn5.0", "roslyn5.9")
+
+
 def verify_generator_assets(package):
     """The shipping pair itself must carry the analyzer and namespace opt-in."""
     with zipfile.ZipFile(package) as archive:
@@ -261,11 +265,11 @@ def verify_generator_assets(package):
                 metadata = ET.fromstring(archive.read(name))
                 if any(node.tag.rsplit("}", 1)[-1] == "dependency" and node.get("id", "").lower().startswith("microsoft.codeanalysis") for node in metadata.iter()):
                     raise ValueError("Shipping package must not depend on Roslyn runtime packages")
-        analyzers = [name for name in archive.namelist() if name.startswith("analyzers/") and name.endswith(".dll")]
-        expected = [name for name in analyzers if name.endswith("/ReactiveUI.Validation.SourceGenerators.dll")]
-        if len(expected) != 1 or not expected[0].startswith("analyzers/dotnet/"):
-            raise ValueError("Validation package must bundle exactly one Roslyn generator analyzer")
-        if len(archive.read(expected[0])) < 1024:
+        analyzers = sorted(name for name in archive.namelist() if name.startswith("analyzers/") and name.endswith(".dll"))
+        expected = [f"analyzers/dotnet/{band}/cs/ReactiveUI.Validation.SourceGenerators.dll" for band in ANALYZER_BANDS]
+        if analyzers != expected:
+            raise ValueError(f"Validation package must bundle exactly one Roslyn generator per band: {expected}")
+        if any(len(archive.read(name)) < 1024 for name in expected):
             raise ValueError("Bundled analyzer is not a built assembly")
         props = [name for name in archive.namelist() if name.startswith("buildTransitive/") and name.endswith(".props")]
         if len(props) != 1:
@@ -273,7 +277,7 @@ def verify_generator_assets(package):
         nodes = list(ET.fromstring(archive.read(props[0])).iter("InterceptorsNamespaces"))
         if len(nodes) != 1 or "$(InterceptorsNamespaces)" not in (nodes[0].text or "") or "ReactiveUI.Validation.Generated" not in (nodes[0].text or "").split(";"):
             raise ValueError("Package must append its exact generated namespace to the interceptor allowlist")
-        return {"analyzer": expected[0], "props": props[0]}
+        return {"analyzers": expected, "props": props[0]}
 
 
 def verify_no_roslyn_runtime(assets):

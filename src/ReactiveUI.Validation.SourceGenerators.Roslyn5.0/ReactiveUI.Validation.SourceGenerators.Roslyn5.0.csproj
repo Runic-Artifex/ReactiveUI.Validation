@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same generator sources compiled against Roslyn 5.0, packed under analyzers/dotnet/roslyn5.0 so the
+       .NET SDK 10.0.1xx compiler loads it. Newer compilers select the roslyn5.9 build. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>ReactiveUI.Validation.SourceGenerators</AssemblyName>
+    <RootNamespace>ReactiveUI.Validation.SourceGenerators</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <TrackPublicApi>false</TrackPublicApi>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="$(RoslynBaselineVersion)" PrivateAssets="all" />
+    <Compile Include="../ReactiveUI.Validation.SourceGenerators/**/*.cs" Exclude="../ReactiveUI.Validation.SourceGenerators/bin/**;../ReactiveUI.Validation.SourceGenerators/obj/**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <AdditionalFiles Include="../ReactiveUI.Validation.SourceGenerators/AnalyzerReleases.Shipped.md;../ReactiveUI.Validation.SourceGenerators/AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+</Project>

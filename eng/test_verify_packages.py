@@ -262,6 +262,43 @@ class PackageCohortTests(unittest.TestCase):
             self.assertFalse(actual["completed"])
             self.assertEqual(actual["checks"], [{"name": "current-first", "passed": True}])
 
+    def test_each_compiler_band_gets_the_highest_packed_generator_it_supports(self):
+        self.assertEqual(VERIFY.expected_analyzer_folder("roslyn5.0"), "roslyn5.0")
+        self.assertEqual(VERIFY.expected_analyzer_folder("roslyn5.3"), "roslyn5.0")
+        self.assertEqual(VERIFY.expected_analyzer_folder("roslyn5.9"), "roslyn5.9")
+        self.assertEqual(VERIFY.expected_analyzer_folder("roslyn5.12"), "roslyn5.9")
+        for unsupported in ("roslyn4.14", "", "5.0", "roslyn5"):
+            with self.subTest(unsupported=unsupported), self.assertRaises(ValueError):
+                VERIFY.expected_analyzer_folder(unsupported)
+
+    def test_package_must_pack_one_generator_per_band_and_nothing_else(self):
+        names = [f"analyzers/dotnet/{band}/cs/{VERIFY.GENERATOR}" for band in VERIFY.ANALYZER_FOLDERS]
+        VERIFY.verify_package_analyzers(["lib/net10.0/Package.dll", *names])
+        for corrupted in (names[:1], names[1:], [*names, "analyzers/dotnet/roslyn4.14/cs/" + VERIFY.GENERATOR],
+                          [*names, "analyzers/dotnet/roslyn5.9/cs/Other.dll"]):
+            with self.subTest(corrupted=corrupted), self.assertRaises(ValueError):
+                VERIFY.verify_package_analyzers(corrupted)
+
+    def test_consumer_compiler_must_receive_the_generator_of_its_band(self):
+        def inputs(api, *folders):
+            return "\n".join([f"compilerApi|{api}", "analyzer|/sdk/analyzers/Microsoft.CodeAnalysis.NetAnalyzers.dll",
+                              *(f"analyzer|/cache/pkg/1.0/analyzers/dotnet/{folder}/cs/{VERIFY.GENERATOR}" for folder in folders)])
+        self.assertEqual(VERIFY.verify_compiler_inputs(inputs("roslyn5.0", "roslyn5.0")),
+                         {"compilerApi": "roslyn5.0", "analyzerFolder": "roslyn5.0"})
+        self.assertEqual(VERIFY.verify_compiler_inputs(inputs("roslyn5.9", "roslyn5.9"))["analyzerFolder"], "roslyn5.9")
+        for corrupted in (inputs("roslyn5.0"), inputs("roslyn5.0", "roslyn5.9"), inputs("roslyn5.9", "roslyn5.0"),
+                          inputs("roslyn5.9", "roslyn5.0", "roslyn5.9"), inputs("", "roslyn5.0")):
+            with self.subTest(corrupted=corrupted), self.assertRaises(ValueError):
+                VERIFY.verify_compiler_inputs(corrupted)
+
+    def test_an_older_compiler_must_fail_with_the_actionable_build_error(self):
+        error = ("/c/buildTransitive/RunicArtifex.ReactiveUI.Validation.props(23,5): error RUVB001: ReactiveUI.Validation "
+                 "needs a C# compiler with Roslyn 5.0 or later (.NET SDK 10.0.100 or later), but this build's compiler is roslyn4.14.")
+        VERIFY.verify_unsupported_compiler(1, error)
+        for code, text in ((0, error), (1, "Build FAILED."), (1, error + "\nProgram.cs(1,1): error CS0103: missing")):
+            with self.subTest(code=code, text=text), self.assertRaises(ValueError):
+                VERIFY.verify_unsupported_compiler(code, text)
+
 
 if __name__ == "__main__":
     unittest.main()

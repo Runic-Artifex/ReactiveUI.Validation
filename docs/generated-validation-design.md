@@ -34,12 +34,22 @@ their safe runtime contract.
 
 ## Compiler and package delivery
 
-Both branded core packages embed the analyzer at
-`analyzers/dotnet/roslyn5.9/cs/ReactiveUI.Validation.SourceGenerators.dll` and
-flavor-named `buildTransitive` props that add `ReactiveUI.Validation.Generated`
-to `InterceptorsNamespaces` and expose producer-version properties. Consumers
-must keep both assets and compile with SDK 10.0.403 / C# 14 (Roslyn 5.9); no
-separate generator package is needed. Primitives uses
+Both branded core packages embed the analyzer twice, built from the same
+sources: `analyzers/dotnet/roslyn5.0/cs` against Roslyn 5.0 (the .NET SDK
+10.0.1xx compiler) and `analyzers/dotnet/roslyn5.9/cs` against Roslyn 5.9
+(SDK 10.0.4xx). NuGet gives each compiler the highest folder it supports. They
+also embed flavor-named `buildTransitive` props that add
+`ReactiveUI.Validation.Generated` to `InterceptorsNamespaces` and expose
+producer-version properties. Consumers must keep both assets and compile with a
+.NET 10 SDK (10.0.100 or later) and C# 14; no separate generator package is
+needed. An older compiler would receive no generator, so every normal call would
+fail at run time. Instead, the props fail the build with `RUVB001` when
+`CompilerApiVersion` is below `roslyn5.0` (the property NuGet uses to select the
+folder). A project that uses only the Unsafe APIs or registered plans can set
+`ReactiveUIValidationSkipCompilerCheck=true`. The package gate builds and runs a
+consumer of each flavor on the pinned SDK and on SDK 10.0.115
+(`eng/verify-packages.py --sdk 10.0.115`), checks which folder the compiler
+received, and checks the `RUVB001` failure. Primitives uses
 `ReactiveUI.Validation.Capabilities`; Reactive uses
 `ReactiveUI.Validation.Reactive.Capabilities`.
 

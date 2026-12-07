@@ -12,6 +12,18 @@
     <CompilerVisibleProperty Include="IsAotCompatible" />
     <!-- The locked SDK's ILLink.Analyzers.props already exposes EnableAotAnalyzer. -->
   </ItemGroup>
+  <!-- The oldest packed generator is analyzers/dotnet/roslyn5.0. An older compiler gets no generator, so every normal
+       validation call would fail at run time; stop the build instead. CompilerApiVersion (for example roslyn5.0) is
+       what NuGet uses to choose the analyzer folder. -->
+  <Target Name="ReactiveUIValidationCheckCompilerVersion" BeforeTargets="ResolveLockFileAnalyzers;CoreCompile"
+          Condition="'$(Language)' == 'C#' And '$(ReactiveUIValidationSkipCompilerCheck)' != 'true'">
+    <PropertyGroup>
+      <_ReactiveUIValidationCompilerApi>$([System.Text.RegularExpressions.Regex]::Match('$(CompilerApiVersion)', '^roslyn(\d+\.\d+)$').Groups[1].Value)</_ReactiveUIValidationCompilerApi>
+    </PropertyGroup>
+    <Error Code="RUVB001"
+           Condition="'$(_ReactiveUIValidationCompilerApi)' != '' And $([MSBuild]::VersionLessThan('$(_ReactiveUIValidationCompilerApi)', '5.0'))"
+           Text="ReactiveUI.Validation needs a C# compiler with Roslyn 5.0 or later (.NET SDK 10.0.100 or later), but this build's compiler is $(CompilerApiVersion). The package's source generator ships only for Roslyn 5.0 and later; without it, every normal validation call fails at run time. Use .NET SDK 10.0.100 or later and remove any older Microsoft.Net.Compilers.Toolset reference. A project that uses only the Unsafe APIs or registered plans can set ReactiveUIValidationSkipCompilerCheck=true." />
+  </Target>
   <!-- Versions come from restored analyzer asset paths, not a caller's guessed PackageReference. -->
   <!-- The wrapper runs Core before its own BeforeTargets hooks; resolve before Core captures property values. -->
   <Target Name="ResolveValidationProducerProfiles" BeforeTargets="GenerateMSBuildEditorConfigFileCore" DependsOnTargets="ResolveLockFileAnalyzers">

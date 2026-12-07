@@ -6,6 +6,8 @@
 
   <PropertyGroup>
     <RoslynCommonAnalyzersVersion>5.1.2</RoslynCommonAnalyzersVersion>
+    <!-- The oldest compiler the packed generator supports: Roslyn 5.0, the .NET SDK 10.0.1xx band. -->
+    <RoslynBaselineVersion>5.0.0</RoslynBaselineVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Core packages">

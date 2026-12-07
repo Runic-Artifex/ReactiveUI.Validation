@@ -48,7 +48,7 @@ def verify_diagnostics(code, output, required, allowed, provenance):
             raise ValueError(f"Unrelated configuration diagnostic: {line}")
         if provenance not in line:
             raise ValueError(f"Configuration diagnostic has the wrong provenance: {line}")
-        messages = {"RUVG003": ("buildTransitive", "10.0.403", "C# 14"),
+        messages = {"RUVG003": ("buildTransitive", "10.0.100", "C# 14"),
                     "RUVG004": ("matching validation runtime", "bundled analyzer"),
                     "RUVG005": ("bundled analyzer", "Unsafe")}
         if any(token not in match[4] for token in messages.get(match[3], ())):
