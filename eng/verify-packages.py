@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Runic Artifex. Licensed under the MIT license.
 """Restore and exercise each packed validation flavor in an independent consumer."""
 
+import argparse
 import base64
 import hashlib
 import importlib.util
@@ -26,6 +27,11 @@ DYNAMIC_DATA_FAMILIES = ("RunicArtifex.DynamicData", "Runic.DynamicData")
 VALIDATION_FAMILIES = dict(zip(DYNAMIC_DATA_FAMILIES,
                                ("RunicArtifex.ReactiveUI.Validation", "Runic.ReactiveUI.Validation")))
 SIGNATURE_ENTRY = ".signature.p7s"
+GENERATOR = "ReactiveUI.Validation.SourceGenerators.dll"
+# The packed generator builds, oldest first. NuGet gives a compiler the highest folder not above its CompilerApiVersion.
+ANALYZER_FOLDERS = ("roslyn5.0", "roslyn5.9")
+# A compiler API older than every packed folder; the packaged props must stop such a build (RUVB001).
+UNSUPPORTED_COMPILER_API = "roslyn4.14"
 
 
 def module(name, path):
@@ -207,6 +213,53 @@ def run(command, log, cwd):
         raise RuntimeError(f"Command failed ({result.returncode}); full log: {log}")
 
 
+def roslyn_version(folder):
+    match = re.fullmatch(r"roslyn(\d+)\.(\d+)", folder)
+    if match is None:
+        raise ValueError(f"Unrecognized compiler API version: {folder!r}")
+    return int(match[1]), int(match[2])
+
+
+def expected_analyzer_folder(compiler_api):
+    """The folder NuGet selects for a compiler: the highest packed folder not newer than its API version."""
+    compatible = [folder for folder in ANALYZER_FOLDERS if roslyn_version(folder) <= roslyn_version(compiler_api)]
+    if not compatible:
+        raise ValueError(f"No packed generator supports {compiler_api}")
+    return max(compatible, key=roslyn_version)
+
+
+def verify_package_analyzers(names):
+    """Each packed folder carries exactly one generator and nothing else is packed under analyzers/."""
+    expected = {f"analyzers/dotnet/{folder}/cs/{GENERATOR}" for folder in ANALYZER_FOLDERS}
+    actual = [name for name in names if name.startswith("analyzers/") and not name.endswith("/")]
+    if sorted(actual) != sorted(expected):
+        raise ValueError(f"Packed analyzers must be exactly {sorted(expected)}, found {sorted(actual)}")
+
+
+def verify_compiler_inputs(text):
+    """The consumer's compiler received exactly the generator built for its Roslyn band."""
+    records = dict(line.split("|", 1) for line in text.splitlines() if line.strip())
+    compiler_api = records.get("compilerApi", "")
+    analyzers = [Path(path) for kind, path in (line.split("|", 1) for line in text.splitlines() if line.strip())
+                 if kind == "analyzer" and Path(path).name == GENERATOR]
+    if len(analyzers) != 1:
+        raise ValueError(f"Expected exactly one validation generator input, found {len(analyzers)}")
+    expected = expected_analyzer_folder(compiler_api)
+    if analyzers[0].parent.parent.name != expected:
+        raise ValueError(f"{compiler_api} selected {analyzers[0].parent.parent.name}, expected {expected}")
+    return {"compilerApi": compiler_api, "analyzerFolder": expected}
+
+
+def verify_unsupported_compiler(code, text):
+    """An older compiler gets no generator, so the packaged props must fail the build with RUVB001."""
+    if code == 0:
+        raise ValueError("A compiler older than every packed generator must not build")
+    if not re.search(r"error RUVB001: ReactiveUI\.Validation needs a C# compiler with Roslyn 5\.0 or later", text):
+        raise ValueError("An older compiler must fail with the actionable RUVB001 error")
+    if re.search(r"error (?!RUVB001)[A-Z]+\d+", text):
+        raise ValueError("An older compiler must fail only with RUVB001")
+
+
 def verify_graph(assets, reactive, pins, validation_version):
     """Reject restored graphs that mix package flavors or dependency generations."""
     family = dynamic_data_family(pins)
@@ -239,21 +292,40 @@ def verify_graph(assets, reactive, pins, validation_version):
             raise ValueError(f"Missing {name}/{version} in the net10.0 consumer target")
 
 
+def run_expecting_failure(command, log, cwd):
+    print(f"Running {' '.join(map(str, command))} (expected to fail)", flush=True)
+    with log.open("w") as output:
+        result = subprocess.run(list(map(str, command)), check=False, cwd=cwd,
+                                stdout=output, stderr=subprocess.STDOUT)
+    return result.returncode, log.read_text(errors="replace")
+
+
 def main():
     """Verify package metadata, consumer behavior and the restored dependency graph."""
-    output = ROOT / "artifacts" / "verification" / "package-smoke"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sdk", help="Build the consumers with this installed .NET SDK instead of the global.json pin, "
+                                      "for example 10.0.115 for the Roslyn 5.0 band.")
+    arguments = parser.parse_args()
+    pinned_sdk = json.loads((ROOT / "global.json").read_text())["sdk"]["version"]
+    consumer_sdk = arguments.sdk or pinned_sdk
+    if not re.fullmatch(r"\d+\.\d+\.\d+", consumer_sdk):
+        raise ValueError(f"Invalid SDK version: {consumer_sdk}")
+    output = ROOT / "artifacts" / "verification" / (
+        "package-smoke" if consumer_sdk == pinned_sdk else f"package-smoke-sdk-{consumer_sdk}")
     output.mkdir(parents=True, exist_ok=True)
-    report = {"source": None, "dirty": None, "sdk": None, "packages": {}, "checks": []}
+    report = {"source": None, "dirty": None, "sdk": None, "consumerSdk": None, "packages": {}, "checks": []}
     initialize_report(output, report)
     pins = dependency_pins(ROOT)
     report.update({"source": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                    "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
-                   "sdk": subprocess.check_output(["dotnet", "--version"], cwd=ROOT, text=True).strip()})
+                   # With --sdk the repository's pinned SDK may be absent; the consumers record their own.
+                   "sdk": subprocess.check_output(["dotnet", "--version"], cwd=ROOT, text=True).strip()
+                          if consumer_sdk == pinned_sdk else None})
     write_report(output, report)
     if report["dirty"]:
         raise ValueError("Package acceptance requires a clean source checkout")
     source = report["source"]
-    if report["sdk"] != json.loads((ROOT / "global.json").read_text())["sdk"]["version"]:
+    if consumer_sdk == pinned_sdk and report["sdk"] != pinned_sdk:
         raise ValueError("Pinned SDK is required")
     dynamic_data_hashes = verified_dynamic_data_inputs(pins)
     selected = []
@@ -267,6 +339,7 @@ def main():
             metadata = ET.fromstring(archive.read(f"{package_id}.nuspec"))
             frameworks = {name.split("/")[1] for name in archive.namelist()
                           if name.startswith("lib/") and name.endswith(".dll")}
+            verify_package_analyzers(archive.namelist())
         if frameworks != {"net10.0"}:
             raise ValueError(f"{package_id} must contain only net10.0 library assemblies")
         version = verify_metadata(metadata, reactive, pins)
@@ -292,6 +365,12 @@ def main():
         write_report(output, report)
         with tempfile.TemporaryDirectory(prefix="work-", dir=output) as temporary:
             folder = Path(temporary)
+            (folder / "global.json").write_text(json.dumps(
+                {"sdk": {"version": consumer_sdk, "rollForward": "disable", "allowPrerelease": False}}) + "\n")
+            selected_sdk = subprocess.check_output(["dotnet", "--version"], cwd=folder, text=True).strip()
+            if selected_sdk != consumer_sdk:
+                raise ValueError(f"Consumer selected SDK {selected_sdk}, expected {consumer_sdk}")
+            report["consumerSdk"] = selected_sdk
             (folder / "nuget.config").write_text(f'''<configuration>
   <packageSources>
     <clear />
@@ -313,6 +392,13 @@ def main():
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="{package_id}" Version="{version}" /></ItemGroup>
+  <Target Name="CaptureValidationCompilerInputs" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_ValidationCompilerInput Include="compilerApi|$(CompilerApiVersion)" />
+      <_ValidationCompilerInput Include="@(Analyzer->'analyzer|%(FullPath)')" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)/obj/compiler-inputs.txt" Lines="@(_ValidationCompilerInput)" Overwrite="true" />
+  </Target>
 </Project>
 ''')
             validation = f"ReactiveUI.Validation{suffix}"
@@ -466,7 +552,18 @@ public sealed class ModelView : ReactiveObject, IViewFor<Model>
                 verify_restored_bytes(assets, input_id, input_version, input_hash)
             run(["dotnet", "run", "--project", str(project), "--no-restore", "-c", "Release",
                  f"-p:RestorePackagesPath={cache}"], output / f"{flavor}.runtime.log", folder)
-            report["checks"].append({"name": f"{flavor}-managed", "passed": True})
+            if re.search(r"warning (?:CS8032|CS9057|CS8784|CS8785)\b", (output / f"{flavor}.runtime.log").read_text(errors="replace")):
+                raise ValueError("The consumer's compiler could not load or run the validation generator")
+            compiler = verify_compiler_inputs((folder / "obj" / "compiler-inputs.txt").read_text(encoding="utf-8-sig"))
+            report["checks"].append({"name": f"{flavor}-managed", "passed": True, **compiler})
+            write_report(output, report)
+            code, text = run_expecting_failure(
+                ["dotnet", "build", str(project), "--no-restore", "-c", "Release", "--no-incremental",
+                 f"-p:RestorePackagesPath={cache}", f"-p:CompilerApiVersion={UNSUPPORTED_COMPILER_API}"],
+                output / f"{flavor}.unsupported-compiler.log", folder)
+            verify_unsupported_compiler(code, text)
+            report["checks"].append({"name": f"{flavor}-unsupported-compiler", "passed": True,
+                                     "compilerApi": UNSUPPORTED_COMPILER_API, "error": "RUVB001"})
             write_report(output, report)
     report["completed"] = True
     write_report(output, report)

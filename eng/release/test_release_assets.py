@@ -56,6 +56,7 @@ def package(folder, package_id, marker, dynamic_data=None, dynamic_data_version=
         archive.writestr("README.md", "readme")
         archive.writestr("logo.png", b"logo")
         archive.writestr("LICENSE/LICENSE", (ROOT / "LICENSE").read_bytes())
+        archive.writestr("analyzers/dotnet/roslyn5.0/cs/ReactiveUI.Validation.SourceGenerators.dll", marker)
         archive.writestr("analyzers/dotnet/roslyn5.9/cs/ReactiveUI.Validation.SourceGenerators.dll", marker)
         archive.writestr(f"buildTransitive/{package_id}.props", marker)
         archive.writestr(f"lib/net10.0/{assembly}.dll", marker)

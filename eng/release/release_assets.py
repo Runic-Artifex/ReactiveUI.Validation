@@ -283,6 +283,7 @@ def verify_package(path, package_id, source):
     except zipfile.BadZipFile as error:
         fail(f"invalid package {path.name}: {error}")
     required = {f"{package_id}.nuspec", "README.md", "logo.png", "LICENSE/LICENSE",
+                "analyzers/dotnet/roslyn5.0/cs/ReactiveUI.Validation.SourceGenerators.dll",
                 "analyzers/dotnet/roslyn5.9/cs/ReactiveUI.Validation.SourceGenerators.dll",
                 f"buildTransitive/{package_id}.props", f"lib/net10.0/{assembly}.dll", f"lib/net10.0/{assembly}.xml"}
     names = archive.namelist()

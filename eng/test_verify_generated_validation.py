@@ -557,17 +557,22 @@ class GeneratedGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             package = Path(temp) / "candidate.nupkg"
             analyzer = "analyzers/dotnet/roslyn5.0/cs/ReactiveUI.Validation.SourceGenerators.dll"
+            current = "analyzers/dotnet/roslyn5.9/cs/ReactiveUI.Validation.SourceGenerators.dll"
             props = "buildTransitive/RunicArtifex.ReactiveUI.Validation.props"
             optin = '<Project><PropertyGroup><InterceptorsNamespaces>$(InterceptorsNamespaces);ReactiveUI.Validation.Generated</InterceptorsNamespaces></PropertyGroup></Project>'
-            for assets in ({analyzer: b"assembly" * 200, props: optin}, {},
-                           {analyzer: b"assembly" * 200}, {analyzer: b"stub", props: optin},
-                           {analyzer: b"assembly" * 200, props: optin.replace('$(InterceptorsNamespaces);', '')},
-                           {analyzer: b"assembly" * 200, props: optin.replace('ReactiveUI.Validation.Generated', 'Other.Generated')}):
+            built = b"assembly" * 200
+            valid = {analyzer: built, current: built, props: optin}
+            for assets in (valid, {}, {analyzer: built, current: built}, {analyzer: built, props: optin},
+                           {current: built, props: optin}, {analyzer: b"stub", current: built, props: optin},
+                           {**valid, "analyzers/dotnet/roslyn4.14/cs/ReactiveUI.Validation.SourceGenerators.dll": built},
+                           {**valid, "analyzers/dotnet/roslyn5.9/cs/Other.dll": built},
+                           {**valid, props: optin.replace('$(InterceptorsNamespaces);', '')},
+                           {**valid, props: optin.replace('ReactiveUI.Validation.Generated', 'Other.Generated')}):
                 with zipfile.ZipFile(package, "w") as archive:
                     for name, content in assets.items():
                         archive.writestr(name, content)
-                if assets == {analyzer: b"assembly" * 200, props: optin}:
-                    VERIFY.verify_generator_assets(package)
+                if assets is valid:
+                    self.assertEqual(VERIFY.verify_generator_assets(package)["analyzers"], [analyzer, current])
                 else:
                     with self.subTest(assets=list(assets)), self.assertRaises(ValueError):
                         VERIFY.verify_generator_assets(package)

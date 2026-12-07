@@ -20,6 +20,7 @@ dotnet test --solution ReactiveUI.Validation.slnx -c Release -- --maximum-parall
 dotnet pack ReactiveUI.Validation.slnx -c Release --no-build -o ../artifacts/packages
 cd ..
 python3 eng/verify-packages.py
+python3 eng/verify-packages.py --sdk 10.0.115  # needs SDK 10.0.115 installed beside the pin, as in CI
 python3 -B -m unittest discover -s eng -p 'test_verify_*.py'
 python3 -B -m unittest discover -s eng/release -p test_release_assets.py
 node eng/upstream/test-collect-inventory.mjs
@@ -86,10 +87,13 @@ trimmed and NativeAOT consumers. Gate tooling lives in `eng/` (including
 ## Generated call sites
 
 The core packages embed `ReactiveUI.Validation.SourceGenerators.dll` under
-`analyzers/dotnet/roslyn5.9/cs` and `buildTransitive` props that add
+`analyzers/dotnet/roslyn5.0/cs` (built by
+`ReactiveUI.Validation.SourceGenerators.Roslyn5.0` from the same sources) and
+`analyzers/dotnet/roslyn5.9/cs`, plus `buildTransitive` props that add
 `ReactiveUI.Validation.Generated` to `InterceptorsNamespaces`. Consumers must keep
-those assets and compile with SDK 10.0.403 / C# 14; inspect a consumer's
-analyzer inputs and imported props when generation is missing. Normal calls that
+those assets and compile with a .NET 10 SDK (10.0.100 or later) and C# 14; an
+older compiler fails the build with `RUVB001`. Inspect a consumer's analyzer
+inputs and imported props when generation is missing. Normal calls that
 are neither intercepted nor matched by a registered typed plan fail at build or
 run time; `*Unsafe` methods keep reflection and its warnings.
 

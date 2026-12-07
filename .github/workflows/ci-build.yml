@@ -66,6 +66,14 @@ jobs:
           rid=linux-x64
           if [[ "$RUNNER_OS" == "Windows" ]]; then rid=win-x64; fi
           python eng/verify-generated-validation.py --rid "$rid" --mode managed --package-feed artifacts/packages
+      - name: Add .NET SDK 10.0.115 (MSBuild 18.0, Roslyn 5.0) beside the pinned SDK
+        uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2 # v5.3.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: 10.0.115
+      - name: Verify package consumers on the oldest supported SDK band (10.0.1xx)
+        run: python eng/verify-packages.py --sdk 10.0.115
       - name: Bind the verified package pair to this checkout
         shell: pwsh
         run: |
@@ -125,6 +133,8 @@ jobs:
             src/TestResults
             artifacts/verification/package-smoke/*.log
             artifacts/verification/package-smoke/*.json
+            artifacts/verification/package-smoke-sdk-*/*.log
+            artifacts/verification/package-smoke-sdk-*/*.json
             artifacts/verification/generated-gates/*.log
             artifacts/verification/generated-gates/*.json
             artifacts/verification/generated-gates/*-generated/**/*.cs
