@@ -26,6 +26,9 @@ public class ValidationTextTests
     /// <summary>The expected count when three items are present.</summary>
     private const int ThreeItems = 3;
 
+    /// <summary>The number of null items in the pool bucket null-skipping test.</summary>
+    private const int NullItemCount = 2;
+
     /// <summary>An array with one null element.</summary>
     private static readonly string?[] SingleNullElement = [null];
 
@@ -437,5 +440,79 @@ public class ValidationTextTests
             await Assert.That(combined[1]).IsEqualTo("B");
             await Assert.That(combined[2]).IsEqualTo("C");
         }
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ValidationText.Create(string[])"/> keeps every message when the count equals or
+    /// straddles an array pool bucket size (16 and 32), and that the result survives reuse of the pooled array.
+    /// </summary>
+    /// <param name="count">The number of messages.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    [Arguments(15)]
+    [Arguments(16)]
+    [Arguments(17)]
+    [Arguments(31)]
+    [Arguments(32)]
+    [Arguments(33)]
+    public async Task CreateParamsKeepsMessagesAtPoolBucketSizes(int count)
+    {
+        var messages = CreateMessages(count);
+
+        var vt = ValidationText.Create(messages);
+        OverwritePooledArray(count);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(vt).Count().IsEqualTo(count);
+            await Assert.That(string.Join("|", vt)).IsEqualTo(string.Join("|", messages));
+        }
+    }
+
+    /// <summary>Verifies that <see cref="ValidationText.Create(string[])"/> skips nulls in a pool-bucket-sized array.</summary>
+    /// <param name="count">The input array length.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    [Arguments(16)]
+    [Arguments(32)]
+    public async Task CreateParamsWithNullsKeepsMessagesAtPoolBucketSizes(int count)
+    {
+        var messages = CreateMessages(count);
+        var input = new string?[count];
+        Array.Copy(messages, input, count);
+        input[0] = null;
+        input[^1] = null;
+
+        var vt = ValidationText.Create(input);
+        OverwritePooledArray(count);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(vt).Count().IsEqualTo(count - NullItemCount);
+            await Assert.That(string.Join("|", vt)).IsEqualTo(string.Join("|", messages[1..^1]));
+        }
+    }
+
+    /// <summary>Creates the messages m1 to m<paramref name="count"/>.</summary>
+    /// <param name="count">The number of messages.</param>
+    /// <returns>The messages.</returns>
+    private static string[] CreateMessages(int count)
+    {
+        var messages = new string[count];
+        for (var i = 0; i < count; i++)
+        {
+            messages[i] = $"m{i + 1}";
+        }
+
+        return messages;
+    }
+
+    /// <summary>Rents an array of at least the given length from the shared pool, fills it and returns it.</summary>
+    /// <param name="count">The minimum array length to rent.</param>
+    private static void OverwritePooledArray(int count)
+    {
+        var rented = System.Buffers.ArrayPool<string>.Shared.Rent(count);
+        rented.AsSpan().Fill("overwritten");
+        System.Buffers.ArrayPool<string>.Shared.Return(rented, clearArray: true);
     }
 }
