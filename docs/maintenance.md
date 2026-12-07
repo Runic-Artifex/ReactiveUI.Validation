@@ -219,7 +219,7 @@ release sets the exact version (`9.0.0`) for the one release commit, and the nex
 commit moves `main` to the next prerelease line (`9.1-runic.{height}` after
 `9.0.0`), so later pushes never produce the released version again. `9.0.0` was
 the first stable release and `9.0.1` a fix release made the same way (exact
-version for one commit, then back to `9.1-runic.{height}`); `main` otherwise produces `9.1.0-runic.N`. Releases are tagged `v<version>`; the older
+version for one commit, then back to `9.1-runic.{height}`); `main` now produces `9.1.0-runic.N`. Releases are tagged `v<version>`; the older
 `runic-v8.1.0-runic.0.*` releases are historical.
 
 The [release workflow](../.github/workflows/release.yml) promotes the exact Linux
