@@ -30,10 +30,10 @@
       </_ValidationMauiProducer>
     </ItemGroup>
     <PropertyGroup>
-      <ReactiveUIValidationReactiveProducerVersion>@(_ValidationReactiveProducer-&gt;'%(ResolvedVersion)' -&gt; Distinct())</ReactiveUIValidationReactiveProducerVersion>
-      <ReactiveUIValidationBindingProducerVersion>@(_ValidationBindingProducer-&gt;'%(ResolvedVersion)' -&gt; Distinct())</ReactiveUIValidationBindingProducerVersion>
-      <ReactiveUIValidationAvaloniaProducerVersion>@(_ValidationAvaloniaProducer-&gt;'%(ResolvedVersion)' -&gt; Distinct())</ReactiveUIValidationAvaloniaProducerVersion>
-      <ReactiveUIValidationMauiProducerVersion>@(_ValidationMauiProducer-&gt;'%(ResolvedVersion)' -&gt; Distinct())</ReactiveUIValidationMauiProducerVersion>
+      <ReactiveUIValidationReactiveProducerVersion>@(_ValidationReactiveProducer-&gt;'%(ResolvedVersion)'-&gt;Distinct())</ReactiveUIValidationReactiveProducerVersion>
+      <ReactiveUIValidationBindingProducerVersion>@(_ValidationBindingProducer-&gt;'%(ResolvedVersion)'-&gt;Distinct())</ReactiveUIValidationBindingProducerVersion>
+      <ReactiveUIValidationAvaloniaProducerVersion>@(_ValidationAvaloniaProducer-&gt;'%(ResolvedVersion)'-&gt;Distinct())</ReactiveUIValidationAvaloniaProducerVersion>
+      <ReactiveUIValidationMauiProducerVersion>@(_ValidationMauiProducer-&gt;'%(ResolvedVersion)'-&gt;Distinct())</ReactiveUIValidationMauiProducerVersion>
     </PropertyGroup>
   </Target>
 </Project>
