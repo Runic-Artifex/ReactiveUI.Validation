@@ -1,6 +1,6 @@
 # Upstream pull request catalog
 
-Snapshot: 2026-10-05, extended with the items of each [monthly upstream review](README.md#monthly-reviews). Every accessible upstream pull request is listed, including closed records. Total: **944**.
+Snapshot: 2026-10-05, extended with the items of each [monthly upstream review](README.md#monthly-reviews). Every accessible upstream pull request is listed, including closed records. Total: **964**.
 
 Read the [Runic assessment](README.md) for prioritized implementation notes.
 
@@ -58,6 +58,9 @@ The summary describes the upstream item; the final column is our assessment. A m
 
 | Item | State | Summary | Runic assessment |
 | --- | --- | --- | --- |
+| [#1017](https://github.com/reactiveui/ReactiveUI.Validation/pull/1017) test: add CsCheck property tests across the validation library | MERGED | Adds CsCheck property tests across the library and fixes `ValidationText.Create(params string?[])` returning a cleared pooled array for 16, 32, … messages, and a second `ValidationBinding.Dispose` throwing. | Recommend: port the `ValidationText` fix now; the dispose fix is already RUV-010; adopt the property tests selectively ([fork #22](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/22)) |
+| [#1012](https://github.com/reactiveui/ReactiveUI.Validation/pull/1012) chore: turn off the PSH1114 frozen collection rule | MERGED | Turns off the PerformanceSharp frozen-collection rule in `.editorconfig`. | Analyzer configuration; take with the next sync ([fork #23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)) |
+| [#1011](https://github.com/reactiveui/ReactiveUI.Validation/pull/1011) chore: turn CA1005 and CA1045 off and limit CA1822 to private and internal members | MERGED | Aligns three analyzer settings with the other ReactiveUI repositories. | Analyzer configuration; take with the next sync ([fork #23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)) |
 | [#879](https://github.com/reactiveui/ReactiveUI.Validation/pull/879) fix: add regression tests for #515 and #665 | MERGED | Adds regressions for disposal ordering and HasErrors read inside WhenAnyValue callbacks; it does not reimplement the original all-property-change path. | Inherited history ([notes](README.md#notification-order)) |
 | [#832](https://github.com/reactiveui/ReactiveUI.Validation/pull/832) Migrate test suite from xUnit + FluentAssertions to NUnit 4.4.0 with controlled concurrency | MERGED | Replaces xUnit and FluentAssertions with NUnit and bounded concurrency; later superseded by TUnit. | Inherited history |
 | [#635](https://github.com/reactiveui/ReactiveUI.Validation/pull/635) Update ApiApprovalTests.cs | MERGED | Updates the former API approval-test implementation. | Inherited history |
@@ -106,6 +109,8 @@ The summary describes the upstream item; the final column is our assessment. A m
 
 | Item | State | Summary | Runic assessment |
 | --- | --- | --- | --- |
+| [#1008](https://github.com/reactiveui/ReactiveUI.Validation/pull/1008) docs(examples): validate a checkout form | MERGED | Adds a checkout-form example run against both validation packages. | Optional example; take with the next sync, running both flavors ([fork #23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)) |
+| [#1007](https://github.com/reactiveui/ReactiveUI.Validation/pull/1007) docs: standardise the README header and Contribute section | MERGED | Uses the shared ReactiveUI README header and Contribute text and points questions to GitHub Discussions. | Upstream presentation; the fork keeps its own README |
 | [#920](https://github.com/reactiveui/ReactiveUI.Validation/pull/920) docs: add Spanish translation of README | MERGED | Adds a Spanish translation of the README. | Inherited history |
 | [#686](https://github.com/reactiveui/ReactiveUI.Validation/pull/686) fix typo in README.md | MERGED | Corrects a README typo. | Inherited history |
 | [#658](https://github.com/reactiveui/ReactiveUI.Validation/pull/658) Housekeeping Update Copyright | MERGED | Refreshes copyright years. | Inherited history |
@@ -131,6 +136,10 @@ The summary describes the upstream item; the final column is our assessment. A m
 
 | Item | State | Summary | Runic assessment |
 | --- | --- | --- | --- |
+| [#1016](https://github.com/reactiveui/ReactiveUI.Validation/pull/1016) ci: pin actions-common and scope write permissions to jobs | MERGED | Grants read scopes at the workflow top level, declares writes per job and pins `reactiveui/actions-common` by SHA. | Recommend: scope writes per job in `lock.yml` and `upstream-review.yml`; actions are already SHA-pinned ([fork #24](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/24)) |
+| [#1015](https://github.com/reactiveui/ReactiveUI.Validation/pull/1015) chore: use one copyright holder and drop the years | MERGED | Changes every header, `LICENSE` and the package `<Copyright>` to `Copyright (c) ReactiveUI and Contributors`. | Decision: the release guard checks the current notice ([fork #23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)) |
+| [#1014](https://github.com/reactiveui/ReactiveUI.Validation/pull/1014) build: stop exposing Validation internals to the AndroidX packages | MERGED | Drops `InternalsVisibleTo` to the AndroidX packages and compiles the two shared internal helpers from `src/Shared`. | Recommend: adopt with the next sync; the fork never ships AndroidX ([fork #23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)) |
+| [#1013](https://github.com/reactiveui/ReactiveUI.Validation/pull/1013) ci: add the ci-result check | MERGED | Adds one aggregate `ci-result` job for the branch ruleset to require. | Optional ([fork #24](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/24)) |
 | [#953](https://github.com/reactiveui/ReactiveUI.Validation/pull/953) chore(renovate): group related dependency cohorts | MERGED | Groups related Renovate dependency updates and documents the coverage pin. | Inherited history |
 | [#833](https://github.com/reactiveui/ReactiveUI.Validation/pull/833) [WIP] Overhaul build system for ReactiveUI.Validation | CLOSED | Starts a broad platform-aware build overhaul; closed unfinished and unnecessary for the core .NET 10 scope. | Superseded approach ([notes](README.md#build-overhaul)) |
 | [#826](https://github.com/reactiveui/ReactiveUI.Validation/pull/826) Update CI workflow permissions for actions | MERGED | Adds CI permissions and securely forwards coverage credentials to the shared workflow. | Inherited history |
@@ -168,12 +177,23 @@ The summary describes the upstream item; the final column is our assessment. A m
 
 | Item | State | Summary | Runic assessment |
 | --- | --- | --- | --- |
+| [#1020](https://github.com/reactiveui/ReactiveUI.Validation/pull/1020) chore(deps): update reactiveui/actions-common digest to e07297f | MERGED | Moves the `reactiveui/actions-common` workflow pin. | Not applicable: the fork does not use actions-common |
+| [#1019](https://github.com/reactiveui/ReactiveUI.Validation/pull/1019) chore(deps): update reactiveui/actions-common digest to 6144ea2 | CLOSED | Moves the `reactiveui/actions-common` workflow pin; superseded. | Not applicable: the fork does not use actions-common |
+| [#1018](https://github.com/reactiveui/ReactiveUI.Validation/pull/1018) chore(deps): update reactiveui/actions-common digest to 025a593 | MERGED | Moves the `reactiveui/actions-common` workflow pin. | Not applicable: the fork does not use actions-common |
+| [#1010](https://github.com/reactiveui/ReactiveUI.Validation/pull/1010) build(deps): update TUnit to 1.88.3 | MERGED | Updates TUnit to 1.88.3. | Maintenance |
+| [#1009](https://github.com/reactiveui/ReactiveUI.Validation/pull/1009) build(deps): update TUnit to 1.88.1 | MERGED | Updates TUnit to 1.88.1. | Maintenance |
+| [#1006](https://github.com/reactiveui/ReactiveUI.Validation/pull/1006) chore(deps): update avalonia to 12.2.0 - autoclosed | CLOSED | Updates the Avalonia sample packages to 12.2.0 - autoclosed. | Maintenance (samples) |
+| [#1005](https://github.com/reactiveui/ReactiveUI.Validation/pull/1005) chore(deps): update dependency polyfill to v12 - autoclosed | CLOSED | Updates dependency Polyfill to 12.0.0 - autoclosed. | Maintenance |
+| [#1004](https://github.com/reactiveui/ReactiveUI.Validation/pull/1004) build(deps): update NuGet dependencies | MERGED | Moves `main` from ReactiveUI 27.0.0 to 28.0.0 and updates the other NuGet packages, samples and tests. | Cohort decision: the fork stays on ReactiveUI 26.0.1 with RunicArtifex.DynamicData 10.x ([fork #23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)) |
+| [#1003](https://github.com/reactiveui/ReactiveUI.Validation/pull/1003) chore(deps): update reactiveui | OPEN | Updates ReactiveUI and its platform packages from 28.0.0 to 28.1.0. | Cohort decision ([fork #23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)) |
+| [#1002](https://github.com/reactiveui/ReactiveUI.Validation/pull/1002) chore(deps): update reactiveui (major) | MERGED | Updates ReactiveUI to 28 in the UWP sample. | Maintenance (samples) |
+| [#1001](https://github.com/reactiveui/ReactiveUI.Validation/pull/1001) chore(deps): update dependency microsoft.sourcelink.github to v11 - autoclosed | CLOSED | Updates Microsoft.SourceLink.GitHub to 11.0.100 - autoclosed. | Maintenance; .NET 11 outside support policy |
 | [#1000](https://github.com/reactiveui/ReactiveUI.Validation/pull/1000) chore(deps): update dependency dynamicdata to 9.5.0 - autoclosed | CLOSED | Updates dependency DynamicData from 9.4.33 to 9.5.0 - autoclosed. | Not applicable: the fork builds on RunicArtifex.DynamicData 10.x |
 | [#999](https://github.com/reactiveui/ReactiveUI.Validation/pull/999) chore(deps): update dotnet monorepo - autoclosed | CLOSED | Updates System.Collections.Immutable to 10.0.15 and the .NET 11 cohort to 11.0.0 - autoclosed. | Maintenance; .NET 11 outside support policy |
 | [#998](https://github.com/reactiveui/ReactiveUI.Validation/pull/998) chore(deps): update dependency microsoft.sourcelink.github to 10.0.404 - autoclosed | CLOSED | Updates dependency microsoft.sourcelink.github to 10.0.404 - autoclosed. | Maintenance |
 | [#997](https://github.com/reactiveui/ReactiveUI.Validation/pull/997) chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 - autoclosed | CLOSED | Updates dependency microsoft.net.test.sdk to 18.11.1 - autoclosed. | Maintenance |
 | [#996](https://github.com/reactiveui/ReactiveUI.Validation/pull/996) chore(deps): update avalonia - autoclosed | CLOSED | Updates the Avalonia sample packages to 12.1.6 - autoclosed. | Maintenance (samples) |
-| [#995](https://github.com/reactiveui/ReactiveUI.Validation/pull/995) chore(deps): update dependency tunit to 1.83.0 - autoclosed | CLOSED | Updates dependency TUnit to 1.83.0 - autoclosed. | Maintenance |
+| [#995](https://github.com/reactiveui/ReactiveUI.Validation/pull/995) chore(deps): update dependency tunit to 1.90.0 | MERGED | Updates dependency TUnit to 1.90.0 (retitled from 1.83.0). | Maintenance |
 | [#994](https://github.com/reactiveui/ReactiveUI.Validation/pull/994) chore(deps): update github actions | MERGED | Updates the actions/download-artifact and actions/setup-dotnet digests in the release workflow. | Maintenance; the fork pins its own workflow actions |
 | [#993](https://github.com/reactiveui/ReactiveUI.Validation/pull/993) chore(deps): update reactiveui (major) | MERGED | Updates ReactiveUI to 26 and ReactiveUI.Validation to 8 in the UWP sample. | Maintenance (samples); the fork already uses ReactiveUI 26.0.1 |
 | [#991](https://github.com/reactiveui/ReactiveUI.Validation/pull/991) build(deps): update NuGet packages | MERGED | Updates NuGet packages. | Maintenance |
