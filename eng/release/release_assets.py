@@ -422,7 +422,8 @@ def verify(root, source_report, output):
         verify_trx(Path(root) / artifact)
         rid = "linux-x64" if host == "ubuntu-latest" else "win-x64"
         ordinary = one_result(root, artifact, None, "artifacts/verification/package-smoke/results.json")
-        ordinary_expected = {f"{flavor}-managed" for flavor in packages[host]}
+        # verify-packages.py runs each flavor consumer, then requires RUVB001 for an unsupported compiler.
+        ordinary_expected = {f"{flavor}-{check}" for flavor in packages[host] for check in ("managed", "unsupported-compiler")}
         if (len(ordinary.get("checks", [])) != len(ordinary_expected) or
                 {item.get("name") for item in ordinary["checks"]} != ordinary_expected or
                 not all(item.get("passed") is True for item in ordinary["checks"])):

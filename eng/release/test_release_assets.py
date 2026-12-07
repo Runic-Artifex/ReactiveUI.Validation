@@ -102,7 +102,8 @@ def make_evidence(target):
         managed_checks |= {f"{flavor}-NEGATIVE_{case}" for flavor in ("Primitives", "Reactive")
                            for case in ("OPAQUE_SELECTOR", "UNMARKED_INIT", "VALUE_VIEW")}
         (generated / "results.json").write_text(json.dumps(report(host_packages[host], rid, "managed", managed_checks)))
-        smoke = report(host_packages[host], rid, "smoke", {"Primitives-managed", "Reactive-managed"}, True)
+        smoke = report(host_packages[host], rid, "smoke", {f"{flavor}-{check}" for flavor in ("Primitives", "Reactive")
+                                                           for check in ("managed", "unsupported-compiler")}, True)
         smoke.pop("rid")
         smoke.pop("mode")
         (ordinary / "results.json").write_text(json.dumps(smoke))
@@ -145,6 +146,22 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 generated.write_text(json.dumps(value))
                 with mock.patch.dict(os.environ, {"GITHUB_SHA": SOURCE}):
                     with self.assertRaisesRegex(ValueError, "generated validation report is incomplete for linux-x64"):
+                        RELEASE.verify(target, source_report, target / "verified.json")
+
+    def test_ordinary_package_report_requires_managed_and_unsupported_compiler_checks(self):
+        for mutate in (lambda value: value.update(checks=[item for item in value["checks"] if item["name"] != "Reactive-unsupported-compiler"]),
+                       lambda value: value.update(checks=[item for item in value["checks"] if item["name"] != "Primitives-managed"]),
+                       lambda value: value["checks"].append({"name": "Primitives-extra", "passed": True}),
+                       lambda value: next(item for item in value["checks"] if item["name"] == "Primitives-unsupported-compiler").update(passed=False)):
+            with tempfile.TemporaryDirectory() as temporary:
+                target = Path(temporary)
+                source_report = make_evidence(target)
+                ordinary = target / "validation-windows-latest/artifacts/verification/package-smoke/results.json"
+                value = json.loads(ordinary.read_text())
+                mutate(value)
+                ordinary.write_text(json.dumps(value))
+                with mock.patch.dict(os.environ, {"GITHUB_SHA": SOURCE}):
+                    with self.assertRaisesRegex(ValueError, "ordinary package report is incomplete for windows-latest"):
                         RELEASE.verify(target, source_report, target / "verified.json")
 
     def test_package_must_depend_on_the_current_nuget_org_dynamic_data_pair(self):
