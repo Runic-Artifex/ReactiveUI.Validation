@@ -135,7 +135,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         env:
-          # A job-owned root, so `dotnet` is the locked .NET 10 host rather than a newer one the image preinstalls.
+          # A job-owned root, so `dotnet` is the locked SDK rather than a newer one the image preinstalls.
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
           global-json-file: global.json

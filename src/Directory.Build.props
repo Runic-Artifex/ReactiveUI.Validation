@@ -11,7 +11,7 @@
     <PackageIconUrl>https://github.com/Runic-Artifex/ReactiveUI.Validation/blob/main/media/logo.png?raw=true</PackageIconUrl>
     <!-- Upstream authorship and copyright are kept; nuget.org takes owners from the account, so no Owners. -->
     <Authors>ReactiveUI and Contributors, Runic Artifex</Authors>
-    <Description>The Runic Artifex fork of ReactiveUI.Validation for .NET 10.</Description>
+    <Description>The Runic Artifex fork of ReactiveUI.Validation for .NET 10 and .NET 11.</Description>
     <PackageTags>reactiveui;validation library;reactive programming;netcore</PackageTags>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -58,9 +58,9 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- Match RunicArtifex.DynamicData's .NET 10-only support policy. -->
-    <LibraryTargetFrameworks>net10.0</LibraryTargetFrameworks>
-    <TestTargetFrameworks>net10.0</TestTargetFrameworks>
+    <!-- Match RunicArtifex.DynamicData's net10.0;net11.0 support policy; no .NET Framework or platform targets. -->
+    <LibraryTargetFrameworks>net10.0;net11.0</LibraryTargetFrameworks>
+    <TestTargetFrameworks>net10.0;net11.0</TestTargetFrameworks>
     <MauiAndroidTargets>net10.0-android36.0</MauiAndroidTargets>
   </PropertyGroup>
 

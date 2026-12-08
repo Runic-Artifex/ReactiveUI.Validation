@@ -327,18 +327,18 @@
       "archiveSha512": "cPNsqdPaqSzKN/9x1d3afFSjWq4sl6JOBU3Ue/itJ0x/oYFI/C/KJROL3hzwshiWwrdPpOV2MwK8CG+zmwPqjQ=="
     },
     {
-      "identity": "System.IO.Hashing/10.0.12",
-      "path": "system.io.hashing/10.0.12",
-      "sha512": "jDix4bBMYnpZdSPcnY+KDV6ik3SRMzpMKby/bZl/XUwIiflwRNAFZ0oOl61R/pSaveIJ8t1gs2BUlrGsPs/bcg==",
-      "sha256": "d918de044168a48e148a73e84c6db6f8fea570963848dc4c03631aad97958dd1",
+      "identity": "System.IO.Hashing/11.0.0",
+      "path": "system.io.hashing/11.0.0",
+      "sha512": "U+Bv2qCYt6eONi+arSP0QIp4uTO6os6uceBsqiAwruZ+Wo2HrRhO/0tj38M9URJtS+4DhAtT3ka2TGNFYsnhyQ==",
+      "sha256": "01fdef16298099f4ff330161156eb5e9246f8d476afd9bb0394bfc34a937faa8",
       "assets": [
         {
           "path": "lib/net10.0/System.IO.Hashing.dll",
-          "sha256": "cea6795cf9f7b139b2215ff6de794a6f6e44e78640fb30fa4c0d5fa8472df8e5",
+          "sha256": "7da05cf3a58a1b7e9bb71448a1e77ed6d9072e4c55ce8bb5954ee1ac4f00d643",
           "kind": "metadata"
         }
       ],
-      "archiveSha512": "ajmM3Pqdt5DORxLvDrTqIZUk2/bKW4Sk3NBZJp2ZPlE9vk3v2pWP4MDaEVfXQZv1OH1YdTkcwO9Ci+4dWp13Bw=="
+      "archiveSha512": "5CPwlW8hGcULISbXQazTgu3QbWDyTXoa9N3oDXj2ZDcDxJY3xBzsmXQ8t2AUyT4mROgKaztG92pGKe7aE8cS4w=="
     },
     {
       "identity": "Microsoft.Maui.Controls.SourceGen/10.0.110",

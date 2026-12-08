@@ -5,12 +5,12 @@
        System.Reactive's scheduler, so it plugs into ReactiveUI.Reactive view models and schedulers. -->
   <PropertyGroup>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
-    <IsAotCompatible Condition="'$(TargetFramework)' == 'net10.0'">true</IsAotCompatible>
+    <IsAotCompatible>true</IsAotCompatible>
     <DefineConstants>$(DefineConstants);REACTIVE_SHIM</DefineConstants>
     <PackageId>RunicArtifex.ReactiveUI.Validation.Reactive</PackageId>
     <ValidationNamespaceRoot>ReactiveUI.Validation.Reactive</ValidationNamespaceRoot>
     <Title>Runic Artifex fork of ReactiveUI.Validation for System.Reactive</Title>
-    <Description>The Runic Artifex fork of ReactiveUI.Validation for .NET 10 and System.Reactive (the ReactiveUI.Reactive package): validation rules and bindings for ReactiveUI.Reactive view models, with generated call sites that stay trimming- and NativeAOT-safe.</Description>
+    <Description>The Runic Artifex fork of ReactiveUI.Validation for .NET 10, .NET 11 and System.Reactive (the ReactiveUI.Reactive package): validation rules and bindings for ReactiveUI.Reactive view models, with generated call sites that stay trimming- and NativeAOT-safe.</Description>
     <PackageTags>$(PackageTags);system.reactive</PackageTags>
   </PropertyGroup>
 
