@@ -21,6 +21,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsTestProject>$(MSBuildProjectName.Contains('Tests'))</IsTestProject>
     <IsSampleProject>$(MSBuildProjectDirectory.Contains('samples'))</IsSampleProject>
+    <IsExampleProject>$(MSBuildProjectDirectory.Replace('\', '/').Contains('/src/examples/'))</IsExampleProject>
     <DebugType>Embedded</DebugType>
     <!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -43,6 +44,12 @@
 
   <PropertyGroup Condition="'$(IsSampleProject)' == 'true'">
     <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- The tests and examples consume the generator like an application: on net11.0 they compile with the language
+       version a net11.0 application gets by default (C# 15), so generated code is exercised there too. -->
+  <PropertyGroup Condition="('$(IsTestProject)' == 'true' or '$(IsExampleProject)' == 'true') and '$(TargetFramework)' == 'net11.0'">
+    <LangVersion>15.0</LangVersion>
   </PropertyGroup>
 
   <!-- Audit the two shipped shared-source libraries; legacy reflection APIs

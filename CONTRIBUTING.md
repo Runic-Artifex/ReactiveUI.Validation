@@ -101,8 +101,10 @@ The core packages embed `ReactiveUI.Validation.SourceGenerators.dll` under
 `ReactiveUI.Validation.SourceGenerators.Roslyn5.0` from the same sources) and
 `analyzers/dotnet/roslyn5.9/cs`, plus `buildTransitive` props that add
 `ReactiveUI.Validation.Generated` to `InterceptorsNamespaces`. Consumers must keep
-those assets and compile with a .NET 10 SDK (10.0.100 or later) and C# 14; an
-older compiler fails the build with `RUVB001`. Inspect a consumer's analyzer
+those assets and compile with a .NET 10 SDK (10.0.100 or later) and C# 14 or later
+(a `net11.0` project's default C# 15 included; an earlier language version gets
+`RUVG003`); an older compiler fails the build with `RUVB001`. The test projects and
+examples compile `net11.0` with C# 15, so the generated code runs under both. Inspect a consumer's analyzer
 inputs and imported props when generation is missing. Normal calls that
 are neither intercepted nor matched by a registered typed plan fail at build or
 run time; `*Unsafe` methods keep reflection and its warnings.

@@ -18,7 +18,8 @@ NuGet.org; both packages ship `net10.0` and `net11.0` assemblies.
 Both core packages embed `ReactiveUI.Validation.SourceGenerators.dll` and
 flavor-named `buildTransitive` props allowlisting `ReactiveUI.Validation.Generated`.
 Keep both analyzer and build assets and compile with a .NET 10 SDK (10.0.100 or
-later) and C# 14; an older compiler fails the build with `RUVB001`. No
+later) and C# 14 or later (C# 15 is the `net11.0` default); an older compiler fails
+the build with `RUVB001`. No
 additional generator package is needed. If generation is missing, inspect the
 real compiler analyzer inputs and imported props.
 

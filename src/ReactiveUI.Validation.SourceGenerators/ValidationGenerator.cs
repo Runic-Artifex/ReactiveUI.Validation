@@ -46,7 +46,7 @@ public sealed class ValidationGenerator : IIncrementalGenerator
         "RUVG003",
         "Validation call cannot be intercepted",
         "The compiler must provide encoded interception locations and allow ReactiveUI.Validation.Generated. Retain the packaged buildTransitive props "
-        + "and use a supported .NET SDK 10.0.100 or later with the C# 14 compiler.",
+        + "and use a supported .NET SDK 10.0.100 or later with C# 14 or later.",
         Category,
         DiagnosticSeverity.Error,
         true);
@@ -338,13 +338,14 @@ public sealed class ValidationGenerator : IIncrementalGenerator
         return site.Attribute.Length == 0 || !admitted ? Diagnostic.Create(UnsupportedLocation, site.Invocation.GetLocation()) : null;
     }
 
-    /// <summary>Checks the packaged encoded-interceptor namespace allowlist.</summary>
+    /// <summary>Checks the language version and the packaged encoded-interceptor namespace allowlist.</summary>
     /// <param name="parseOptions">The original tree compiler options.</param>
     /// <param name="generatedNamespace">The assembly-specific interceptor namespace.</param>
     /// <returns>Whether the original call can be intercepted.</returns>
+    /// <remarks>C# 14 and later admit interception: a net11.0 project compiles with C# 15 by default.</remarks>
     private static bool AdmitsInterception(ParseOptions parseOptions, string generatedNamespace)
     {
-        if (parseOptions is not CSharpParseOptions { LanguageVersion: LanguageVersion.CSharp14 } options)
+        if (parseOptions is not CSharpParseOptions options || options.LanguageVersion < LanguageVersion.CSharp14)
         {
             return false;
         }

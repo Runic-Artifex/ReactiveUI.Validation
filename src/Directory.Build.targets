@@ -10,7 +10,7 @@
   </ItemGroup>
   <!-- The examples consume the libraries by project reference, so they take the generator directly, as a package consumer
        gets it from the analyzer assets; their normal validation calls are intercepted like an application's. -->
-  <ItemGroup Condition="('$(IsTestProject)' == 'true' and '$(MSBuildProjectName)' != 'ReactiveUI.Validation.SourceGenerators.Tests') or $(MSBuildProjectDirectory.Replace('\', '/').Contains('/src/examples/'))">
+  <ItemGroup Condition="('$(IsTestProject)' == 'true' and '$(MSBuildProjectName)' != 'ReactiveUI.Validation.SourceGenerators.Tests') or '$(IsExampleProject)' == 'true'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)ReactiveUI.Validation.SourceGenerators/ReactiveUI.Validation.SourceGenerators.csproj" ReferenceOutputAssembly="false" OutputItemType="Analyzer" PrivateAssets="all" />
   </ItemGroup>
   <PropertyGroup>
