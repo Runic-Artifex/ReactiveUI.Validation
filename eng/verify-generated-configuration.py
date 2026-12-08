@@ -507,7 +507,7 @@ def run_packed_cases(*, root, work, output, source, reactive, package_id, versio
             else:
                 verify_success(runtime_code, runtime_text)
                 if case == "excluded-analyzer":
-                    result["boundary"] = "Locked SDK10.0.403 preserves NuGet analyzer-exclusion flags but still selects the exact generator; generated typed rule executes. Actual absence is separately proved by removed-analyzer."
+                    result["boundary"] = "Locked SDK 11.0.100 preserves NuGet analyzer-exclusion flags but still selects the exact generator; generated typed rule executes. Actual absence is separately proved by removed-analyzer."
                 else:
                     result["boundary"] = "Generated typed rule executes; diagnostic-analyzer disable does not disable generators" if case == "analyzers-disabled" else "Generated typed rule executes"
         result["passed"] = True
