@@ -16,7 +16,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: upstream-review-${{ github.repository }}
@@ -28,6 +27,9 @@ env:
 jobs:
   review:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Require main
         shell: bash
