@@ -230,10 +230,10 @@ commit moves `main` to the next prerelease line (`9.1-runic.{height}` after
 `9.0.0`), so later pushes never produce the released version again. `9.0.0` was
 the first stable release and `9.0.1` a fix release made the same way (exact
 version for one commit, then back to `9.1-runic.{height}`).
-`10.0.0` is the ReactiveUI 28 and `net10.0;net11.0` major: its release commit sets
-`10.0.0` exactly, as the DynamicData fork did for `11.0.0`, and `main` then returns to
-`10.1-runic.{height}`. Since the 2026-12 sync the release guard accepts only major 10,
-so a `9.1.0-runic.N` built on the new cohort cannot be published. Releases are tagged `v<version>`; the older
+`10.0.0` is the ReactiveUI 28 and `net10.0;net11.0` major, made the same way (as the
+DynamicData fork did for `11.0.0`); `main` now produces `10.1.0-runic.N`. Since the
+2026-12 sync the release guard accepts only major 10, so a `9.1.0-runic.N` built on the
+new cohort cannot be published. Releases are tagged `v<version>`; the older
 `runic-v8.1.0-runic.0.*` releases are historical.
 
 The [release workflow](../.github/workflows/release.yml) promotes the exact Linux
