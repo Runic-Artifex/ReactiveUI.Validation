@@ -83,7 +83,8 @@ is ReactiveUI/ReactiveUI.Reactive 28.1.0 (ReactiveUI.Binding 12.2.0, ReactiveUI.
 7.2.0, Splat 22.1.1) with ReactiveUI.Primitives/ReactiveUI.Primitives.Reactive 10.4.1 as the
 floor and RunicArtifex.DynamicData/RunicArtifex.DynamicData.Reactive
 [11.0.0](https://www.nuget.org/packages/RunicArtifex.DynamicData/11.0.0)
-(the [GitHub release](https://github.com/Runic-Artifex/DynamicData/releases/tag/v11.0.0))
+(DynamicData fork commit `ed61abd3ab716dd2af8c51b11ef8b9246d979ee7`, also the
+[GitHub release](https://github.com/Runic-Artifex/DynamicData/releases/tag/v11.0.0))
 on `net10.0` and `net11.0`, pinned in [src/Directory.Packages.props](../src/Directory.Packages.props)
 and restored from NuGet.org. The generator's producer profiles follow the
 ReactiveUI.SourceGenerators and ReactiveUI.Binding versions of the cohort
