@@ -99,9 +99,12 @@ try {
   const calls = readFileSync(logFile, 'utf8').trim().split('\n').map(line => JSON.parse(line));
   assert.ok(calls.every(args => args[0] === 'issue' && ['list', 'create', 'edit'].includes(args[1])));
 
-  // No-commit design: read-only workflow contents, no publication scripts.
+  // No-commit design: read-only workflow contents, no publication scripts. Only the
+  // review job gets issues: write; the workflow's top level stays read-only.
   const workflow = readFileSync(resolve(root, '.github/workflows/upstream-review.yml'), 'utf8');
-  assert.match(workflow, /permissions:\n {2}contents: read\n {2}issues: write\n/);
+  assert.match(workflow, /^permissions:\n {2}contents: read\n\n/m);
+  assert.match(workflow, /\n {2}review:\n {4}runs-on: ubuntu-latest\n {4}permissions:\n {6}contents: read\n {6}issues: write\n {4}steps:\n/);
+  assert.equal(workflow.match(/issues: write/g).length, 1, 'Only the review job may write issues.');
   assert.doesNotMatch(workflow, /contents: write|pull-requests:|git push|git commit|gh pr /);
   for (const name of ['publish-review-branch.sh', 'open-review-pr.sh']) assert.equal(existsSync(resolve(root, 'eng/upstream', name)), false);
   for (const name of readdirSync(resolve(root, 'eng/upstream')).filter(file => /\.(mjs|sh)$/.test(file) && !file.startsWith('test-'))) {
