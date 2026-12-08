@@ -35,7 +35,7 @@ def metadata_fields(reactive):
     return {"authors": "ReactiveUI and Contributors, Runic Artifex",
             "title": f"Runic Artifex fork of ReactiveUI.Validation for {flavor}",
             "description": f"The Runic Artifex fork of ReactiveUI.Validation for .NET 10 and {flavor}.",
-            "copyright": "Copyright © 2019- 2026 ReactiveUI and Contributors"}
+            "copyright": "Copyright (c) ReactiveUI and Contributors"}
 
 
 def package(folder, package_id, marker, dynamic_data=None, dynamic_data_version=RELEASE.DYNAMIC_DATA_VERSION, version="9.0.0-runic.1", fields=None):
@@ -203,6 +203,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
             for fields, message in (({"authors": upstream["authors"]}, "authors must be"),
                                     ({"owners": upstream["owners"]}, "must not declare <owners>"),
                                     ({"copyright": "Copyright (c) Runic Artifex"}, "copyright"),
+                                    ({"copyright": "Copyright © 2019-2026 ReactiveUI and Contributors"}, "copyright"),
+                                    ({"copyright": None}, "copyright"),
                                     ({"title": None}, "<title> must start"),
                                     ({"title": "ReactiveUI.Validation"}, "<title> must start"),
                                     ({"description": upstream["description"]}, "<description> must start"),

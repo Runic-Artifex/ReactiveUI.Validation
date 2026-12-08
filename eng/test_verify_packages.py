@@ -40,6 +40,7 @@ def package_metadata(reactive=False):
     suffix = ".Reactive" if reactive else ""
     return ET.fromstring(f'''<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
       <metadata><id>RunicArtifex.ReactiveUI.Validation{suffix}</id><version>{VERSION}</version>
+        <copyright>Copyright (c) ReactiveUI and Contributors</copyright>
         <dependencies><group targetFramework="net10.0">
           <dependency id="RunicArtifex.DynamicData{suffix}" version="{PINS[f'runicartifex.dynamicdata{suffix}'.casefold()]}" />
           <dependency id="ReactiveUI{suffix}" version="{PINS[f'reactiveui{suffix}'.casefold()]}" />
@@ -116,6 +117,18 @@ class PackageCohortTests(unittest.TestCase):
         metadata.find("n:metadata/n:dependencies/n:group/n:dependency", VERIFY.NS).set("version", "9.0.0")
         with self.assertRaisesRegex(ValueError, "central pin"):
             VERIFY.verify_metadata(metadata, False, PINS)
+
+    def test_package_must_carry_the_upstream_copyright_notice(self):
+        for notice in ("Copyright © 2019-2026 ReactiveUI and Contributors", "Copyright (c) Runic Artifex", None):
+            with self.subTest(notice=notice):
+                metadata = package_metadata()
+                element = metadata.find("n:metadata/n:copyright", VERIFY.NS)
+                if notice is None:
+                    metadata.find("n:metadata", VERIFY.NS).remove(element)
+                else:
+                    element.text = notice
+                with self.assertRaisesRegex(ValueError, "copyright must be"):
+                    VERIFY.verify_metadata(metadata, False, PINS)
 
     def test_validation_and_dynamic_data_families_are_paired(self):
         self.assertEqual(VERIFY.flavor_ids(False), ("RunicArtifex.ReactiveUI.Validation", "RunicArtifex.DynamicData", "ReactiveUI"))

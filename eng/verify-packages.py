@@ -32,6 +32,8 @@ GENERATOR = "ReactiveUI.Validation.SourceGenerators.dll"
 ANALYZER_FOLDERS = ("roslyn5.0", "roslyn5.9")
 # A compiler API older than every packed folder; the packaged props must stop such a build (RUVB001).
 UNSUPPORTED_COMPILER_API = "roslyn4.14"
+# Upstream's notice since #1015, without years (D088.7); the release guard requires the same.
+COPYRIGHT = "Copyright (c) ReactiveUI and Contributors"
 
 
 def module(name, path):
@@ -92,6 +94,9 @@ def verify_metadata(metadata, reactive, pins):
     actual_id = metadata.findtext("n:metadata/n:id", namespaces=NS)
     if actual_id != package_id:
         raise ValueError(f"Expected package ID {package_id}, got {actual_id}")
+    copyright_ = (metadata.findtext("n:metadata/n:copyright", namespaces=NS) or "").strip()
+    if copyright_ != COPYRIGHT:
+        raise ValueError(f'{package_id} copyright must be "{COPYRIGHT}", got "{copyright_}"')
     version = metadata.findtext("n:metadata/n:version", namespaces=NS)
     # NBGV: a stable version on main (9.0.0), -runic.N on a prerelease line, a commit suffix elsewhere.
     if not version or not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", version):

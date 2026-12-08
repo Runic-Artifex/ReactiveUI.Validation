@@ -1,4 +1,4 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE in the project root.
 
 namespace Runic.Validation.Benchmarks;

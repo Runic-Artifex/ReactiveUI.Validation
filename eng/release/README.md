@@ -38,7 +38,7 @@ generator and flavor-named `buildTransitive` props, and repository URL and commi
 matching the current workflow repository and `GITHUB_SHA`. The fork attribution
 is checked too: authors exactly `ReactiveUI and Contributors, Runic Artifex`, no
 `<owners>` element (nuget.org takes owners from the account), the original
-`Copyright © 2019-… ReactiveUI and Contributors` notice, and a title and
+`Copyright (c) ReactiveUI and Contributors` notice (upstream's wording since #1015, without years), and a title and
 description that start by naming the Runic Artifex fork of ReactiveUI.Validation
 and name the flavor (`ReactiveUI.Primitives` or `System.Reactive`).
 

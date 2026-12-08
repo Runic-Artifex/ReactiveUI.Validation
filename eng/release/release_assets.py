@@ -49,6 +49,8 @@ VERSION_PATTERN = r"9\.\d+\.\d+(?:-runic\.\d+)?"
 REACTIVE_UI_VERSION = "26.0.1"
 DYNAMIC_DATA_VERSION = "10.0.0"
 AUTHORS = "ReactiveUI and Contributors, Runic Artifex"
+# Upstream's notice since #1015, without years (D088.7).
+COPYRIGHT = "Copyright (c) ReactiveUI and Contributors"
 FORK_NAME = "Runic Artifex fork of ReactiveUI.Validation"
 
 
@@ -264,8 +266,8 @@ def verify_attribution(name, metadata, text, reactive):
         fail(f'{name} authors must be "{AUTHORS}"')
     if metadata.find("n:owners", NS) is not None:
         fail(f"{name} must not declare <owners>; nuget.org takes owners from the account")
-    if not re.fullmatch(r"Copyright © 2019-.*\bReactiveUI and Contributors", text("copyright")):
-        fail(f"{name} must keep the ReactiveUI and Contributors copyright")
+    if text("copyright") != COPYRIGHT:
+        fail(f'{name} copyright must be "{COPYRIGHT}"')
     flavor = "System.Reactive" if reactive else "ReactiveUI.Primitives"
     for field in ("title", "description"):
         value = text(field)
