@@ -362,8 +362,8 @@ def main():
     if consumer_sdk == pinned_sdk and report["sdk"] != pinned_sdk:
         raise ValueError("Pinned SDK is required")
     dynamic_data_hashes = verified_dynamic_data_inputs(pins)
-    frameworks = consumer_frameworks(consumer_sdk)
-    report["consumerFrameworks"] = list(frameworks)
+    consumer_targets = consumer_frameworks(consumer_sdk)
+    report["consumerFrameworks"] = list(consumer_targets)
     selected = []
     for reactive in (False, True):
         package_id, _, _ = flavor_ids(reactive)
@@ -373,10 +373,10 @@ def main():
             raise ValueError(f"Expected exactly one packed {package_id}, found {len(packages)}")
         with zipfile.ZipFile(packages[0]) as archive:
             metadata = ET.fromstring(archive.read(f"{package_id}.nuspec"))
-            frameworks = {name.split("/")[1] for name in archive.namelist()
+            packed_frameworks = {name.split("/")[1] for name in archive.namelist()
                           if name.startswith("lib/") and name.endswith(".dll")}
             verify_package_analyzers(archive.namelist())
-        if frameworks != set(LIBRARY_FRAMEWORKS):
+        if packed_frameworks != set(LIBRARY_FRAMEWORKS):
             raise ValueError(f"{package_id} must contain exactly the {', '.join(LIBRARY_FRAMEWORKS)} library assemblies")
         version = verify_metadata(metadata, reactive, pins)
         verify_repository_source(metadata, packages[0], source)
@@ -581,7 +581,7 @@ public sealed class ModelView : ReactiveObject, IViewFor<Model>
             projects = {}
             # One consumer per target the SDK can build: the pinned .NET 11 SDK runs net10.0 and net11.0,
             # an older SDK band (--sdk 10.0.115) runs net10.0.
-            for framework in frameworks:
+            for framework in consumer_targets:
                 directory = folder / framework
                 directory.mkdir()
                 project = projects[framework] = directory / "Smoke.csproj"
@@ -604,7 +604,7 @@ public sealed class ModelView : ReactiveObject, IViewFor<Model>
                                          "framework": framework, **compiler})
                 write_report(output, report)
             code, text = run_expecting_failure(
-                ["dotnet", "build", str(projects[frameworks[0]]), "--no-restore", "-c", "Release", "--no-incremental",
+                ["dotnet", "build", str(projects[consumer_targets[0]]), "--no-restore", "-c", "Release", "--no-incremental",
                  f"-p:RestorePackagesPath={cache}", f"-p:CompilerApiVersion={UNSUPPORTED_COMPILER_API}"],
                 output / f"{flavor}.unsupported-compiler.log", folder)
             verify_unsupported_compiler(code, text)
