@@ -6,4 +6,8 @@
   <Project Path="ReactiveUI.Validation.Reactive/ReactiveUI.Validation.Reactive.csproj" />
   <Project Path="tests/ReactiveUI.Validation.Tests/ReactiveUI.Validation.Tests.csproj" />
   <Project Path="tests/ReactiveUI.Validation.Reactive.Tests/ReactiveUI.Validation.Reactive.Tests.csproj" />
+  <Folder Name="/Examples/">
+    <Project Path="examples/Checkout/Checkout.csproj" />
+    <Project Path="examples/Checkout.Reactive/Checkout.Reactive.csproj" />
+  </Folder>
 </Solution>

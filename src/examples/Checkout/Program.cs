@@ -14,8 +14,8 @@ internal static class Program
         const string MissingName = "Enter a delivery name.";
         _ = RxAppBuilder.CreateReactiveUIBuilder().WithCoreServices().BuildApp();
         using var form = new CheckoutForm();
-        using var name = form.ValidationRule(x => x.Name, static value => !string.IsNullOrWhiteSpace(value), MissingName);
-        using var quantity = form.ValidationRule(x => x.Quantity, static value => value > 0, static value => $"Choose more than {value} items.");
+        using var name = form.ValidationRule(static x => x.Name, static value => !string.IsNullOrWhiteSpace(value), MissingName);
+        using var quantity = form.ValidationRule(static x => x.Quantity, static value => value > 0, static value => $"Choose more than {value} items.");
         CheckDeliveryError(form, MissingName);
 
         form.Name = "Ada";

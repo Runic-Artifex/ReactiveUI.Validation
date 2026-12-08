@@ -60,6 +60,16 @@ jobs:
         run: dotnet run --project examples/CollectionValidation/Primitives/CollectionValidation.Primitives.csproj -c Release
       - name: Run Reactive collection example
         run: dotnet run --project examples/CollectionValidation/Reactive/CollectionValidation.Reactive.csproj -c Release
+      - name: Run Primitives checkout example on both frameworks
+        shell: bash
+        run: |
+          dotnet run --project src/examples/Checkout/Checkout.csproj -c Release -f net10.0
+          dotnet run --project src/examples/Checkout/Checkout.csproj -c Release -f net11.0
+      - name: Run Reactive checkout example on both frameworks
+        shell: bash
+        run: |
+          dotnet run --project src/examples/Checkout.Reactive/Checkout.Reactive.csproj -c Release -f net10.0
+          dotnet run --project src/examples/Checkout.Reactive/Checkout.Reactive.csproj -c Release -f net11.0
       - name: Pack Runic libraries
         working-directory: src
         run: dotnet pack ReactiveUI.Validation.slnx -c Release --no-build -o ../artifacts/packages
