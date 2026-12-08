@@ -260,16 +260,23 @@ def compiler_response(folder, inputs):
     return response
 
 
+def older_compiler_framework(host_info):
+    """The newest installed .NET 10 runtime: the Roslyn 5.0 csc is a net10.0 app.
+
+    The pinned SDK is 11.0.100, so the host is .NET 11; CI installs the .NET 10
+    runtime beside it, which the old compiler runs on with roll-forward disabled.
+    """
+    runtimes = re.findall(r"^\s*Microsoft\.NETCore\.App (10\.0\.\d+) \[", host_info, re.MULTILINE)
+    if not runtimes:
+        raise ValueError("Older compiler control requires a .NET 10 runtime beside the pinned SDK")
+    return max(runtimes, key=lambda version: tuple(int(part) for part in version.split(".")))
+
+
 def run_older_compiler(*, folder, project, toolset, csc, cache, config, run, output, stem):
     """Restore with locked MSBuild, then run actual old csc on an exact CLR 10 child."""
     with environment(DOTNET_CLI_UI_LANGUAGE="en-US"):
         _, host_info = run(["dotnet", "--info"], output / f"{stem}.host-info.log", folder)
-        selected = re.search(r"^Host:\s*\n\s*Version:\s*(10\.0\.\d+)\s*$", host_info, re.MULTILINE)
-        if selected is None:
-            raise ValueError("Older compiler control requires the declared locked .NET 10 host")
-        framework = selected[1]
-        if not re.search(rf"Microsoft.NETCore.App {re.escape(framework)} \[", host_info):
-            raise ValueError("Locked host's exact CLR 10 framework is not installed")
+        framework = older_compiler_framework(host_info)
         run(["dotnet", "restore", project, "--configfile", config, f"-p:RestorePackagesPath={cache}"],
             output / f"{stem}.restore.log", folder)
         retain_inputs(folder, output, stem, {})

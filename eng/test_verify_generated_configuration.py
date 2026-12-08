@@ -104,6 +104,21 @@ class ConfigurationFailureGuards(unittest.TestCase):
             for item in evidence["files"]:
                 self.assertEqual(VERIFY.digest(output / item["file"]), item["sha256"])
 
+    def test_older_compiler_runs_on_the_newest_net10_runtime_beside_the_sdk(self):
+        info = """Host:
+  Version:      11.0.0
+  Architecture: x64
+
+.NET runtimes installed:
+  Microsoft.AspNetCore.App 10.0.15 [/dotnet/shared/Microsoft.AspNetCore.App]
+  Microsoft.NETCore.App 10.0.9 [/dotnet/shared/Microsoft.NETCore.App]
+  Microsoft.NETCore.App 10.0.15 [/dotnet/shared/Microsoft.NETCore.App]
+  Microsoft.NETCore.App 11.0.0 [/dotnet/shared/Microsoft.NETCore.App]
+"""
+        self.assertEqual(VERIFY.older_compiler_framework(info), "10.0.15")
+        with self.assertRaisesRegex(ValueError, "requires a .NET 10 runtime"):
+            VERIFY.older_compiler_framework(info.replace("Microsoft.NETCore.App 10.0", "Microsoft.NETCore.App 9.0"))
+
 
 if __name__ == "__main__":
     unittest.main()
