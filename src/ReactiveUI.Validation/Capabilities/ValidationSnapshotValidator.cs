@@ -14,6 +14,5 @@ namespace ReactiveUI.Validation.Capabilities;
 /// <typeparam name="TSource">The source, which may be a ref struct.</typeparam>
 /// <param name="source">The borrowed source, available only during this invocation.</param>
 /// <returns>A complete ordinary validation state.</returns>
-[SuppressMessage("Design", "CA1045:Do not pass types by reference", Justification = "A scoped readonly borrow is the explicit stack-only validation contract.")]
 public delegate IValidationState ValidationSnapshotValidator<TSource>(scoped in TSource source)
     where TSource : allows ref struct;

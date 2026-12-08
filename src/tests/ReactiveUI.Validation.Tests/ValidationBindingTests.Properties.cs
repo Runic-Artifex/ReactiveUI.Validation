@@ -173,7 +173,7 @@ public partial class ValidationBindingTests
         for (var index = 0; index < thresholds.Length; index++)
         {
             var threshold = thresholds[index];
-            _ = viewModel.ValidationRule(vm => vm.Name, name => name is not null && name.Length >= threshold, FailureMessage(index));
+            _ = viewModel.ValidationRule(static vm => vm.Name, name => name is not null && name.Length >= threshold, FailureMessage(index));
         }
     }
 

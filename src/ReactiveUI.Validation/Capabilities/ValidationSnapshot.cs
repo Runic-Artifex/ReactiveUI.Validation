@@ -20,7 +20,6 @@ public static class ValidationSnapshot
     /// <param name="reader">The synchronous typed reader.</param>
     /// <returns>The selected output.</returns>
     /// <remarks>Reading a copied struct observes the copy. Long-lived observation requires explicitly owned reference storage.</remarks>
-    [SuppressMessage("Design", "CA1045:Do not pass types by reference", Justification = "A scoped readonly borrow is the explicit stack-only snapshot contract.")]
     public static TValue Read<TSource, TValue>(scoped in TSource source, ValidationSnapshotReader<TSource, TValue> reader)
         where TSource : allows ref struct
     {
@@ -34,7 +33,6 @@ public static class ValidationSnapshot
     /// <param name="validate">The synchronous typed validator.</param>
     /// <returns>The complete state; a null result fails immediately.</returns>
     /// <exception cref="InvalidOperationException">The validator returns null.</exception>
-    [SuppressMessage("Design", "CA1045:Do not pass types by reference", Justification = "A scoped readonly borrow is the explicit stack-only validation contract.")]
     public static IValidationState Validate<TSource>(scoped in TSource source, ValidationSnapshotValidator<TSource> validate)
         where TSource : allows ref struct
     {
