@@ -193,7 +193,7 @@ For undeclared members (`[Reactive]` fields, `[IReactiveObject]` notification
 interfaces, commands, collections, marked XAML controls), the generator builds a
 private declaration projection for the exact
 [producer profiles](../src/ReactiveUI.Validation.SourceGenerators/Producers/ProducerProfiles.md)
-(SourceGenerators 4.2.0, Binding 9.1.0, Avalonia 12.1.3, MAUI 10.0.110). This is
+(SourceGenerators 7.2.0, Binding 12.2.0, Avalonia 12.1.3, MAUI 10.0.110). This is
 the same approach Binding uses internally: add a synthetic tree to a copy of
 the compilation, read the original call sites against it, and **never emit the
 tree**. Real producers own implementations, notifications, initialization and

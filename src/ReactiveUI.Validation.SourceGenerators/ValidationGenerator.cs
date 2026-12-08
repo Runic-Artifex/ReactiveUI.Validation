@@ -174,10 +174,10 @@ public sealed class ValidationGenerator : IIncrementalGenerator
     /// <returns>The compiler-visible property and expected version.</returns>
     private static (string Key, string Version) ProfileVersion(string profile) => profile switch
     {
-        var name when name.StartsWith("ReactiveUI.Binding", StringComparison.Ordinal) => ("build_property.ReactiveUIValidationBindingProducerVersion", "9.1.0"),
+        var name when name.StartsWith("ReactiveUI.Binding", StringComparison.Ordinal) => ("build_property.ReactiveUIValidationBindingProducerVersion", "12.2.0"),
         var name when name.StartsWith("Avalonia.Generators", StringComparison.Ordinal) => ("build_property.ReactiveUIValidationAvaloniaProducerVersion", "12.1.3"),
         var name when name.StartsWith("Microsoft.Maui.Controls.SourceGen", StringComparison.Ordinal) => ("build_property.ReactiveUIValidationMauiProducerVersion", "10.0.110"),
-        _ => ("build_property.ReactiveUIValidationReactiveProducerVersion", "4.2.0"),
+        _ => ("build_property.ReactiveUIValidationReactiveProducerVersion", "7.2.0"),
     };
 
     /// <summary>Emits typed interceptors and separately hosted access plans.</summary>

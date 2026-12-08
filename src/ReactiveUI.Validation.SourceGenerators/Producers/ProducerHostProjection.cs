@@ -158,7 +158,7 @@ internal static class ProducerHostProjection
             property.ContainingType,
             name,
             $"private readonly {ProducerProjection.TypeName(property.Type)} {name};",
-            profile: "ReactiveUI.Binding.SourceGenerators/9.1.0",
+            profile: "ReactiveUI.Binding.SourceGenerators/12.2.0",
             location: property.Locations[0]);
     }
 
@@ -185,7 +185,7 @@ internal static class ProducerHostProjection
             property.ContainingType,
             name,
             $"{visibility}{modifier} global::{helperRoot}.ObservableAsPropertyHelper<{type}>? {name};",
-            profile: "ReactiveUI.Binding.SourceGenerators/9.1.0",
+            profile: "ReactiveUI.Binding.SourceGenerators/12.2.0",
             location: property.Locations[0]);
     }
 

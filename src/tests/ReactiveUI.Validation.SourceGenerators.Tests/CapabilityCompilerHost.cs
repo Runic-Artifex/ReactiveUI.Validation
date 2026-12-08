@@ -204,8 +204,8 @@ internal sealed class CapabilityCompilerHost : IDisposable
     {
         var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["build_property.ReactiveUIValidationReactiveProducerVersion"] = "4.2.0",
-            ["build_property.ReactiveUIValidationBindingProducerVersion"] = "9.1.0",
+            ["build_property.ReactiveUIValidationReactiveProducerVersion"] = "7.2.0",
+            ["build_property.ReactiveUIValidationBindingProducerVersion"] = "12.2.0",
         };
         if (overrides is not null)
         {
@@ -259,7 +259,7 @@ internal sealed class CapabilityCompilerHost : IDisposable
 
         if (producers.Count != 2)
         {
-            throw new InvalidOperationException($"Expected the pinned SourceGenerators 4.2.0 and Binding 9.1.0 analyzer pair for {flavor}.");
+            throw new InvalidOperationException($"Expected the pinned SourceGenerators 7.2.0 and Binding 12.2.0 analyzer pair for {flavor}.");
         }
 
         references.Add(Path.Combine(AppContext.BaseDirectory, reactive ? "ReactiveUI.Validation.Reactive.dll" : "ReactiveUI.Validation.dll"));
@@ -272,12 +272,12 @@ internal sealed class CapabilityCompilerHost : IDisposable
     /// <returns>The pinned analyzer asset, or null for a runtime package.</returns>
     private static string? GetAnalyzerAsset(string package, bool reactive)
     {
-        if (package == "ReactiveUI.SourceGenerators/4.2.0")
+        if (package == "ReactiveUI.SourceGenerators/7.2.0")
         {
             return "analyzers/dotnet/roslyn5.0/cs/ReactiveUI.SourceGenerators.Roslyn.dll";
         }
 
-        return package == (reactive ? "ReactiveUI.Binding.Reactive/9.1.0" : "ReactiveUI.Binding/9.1.0")
+        return package == (reactive ? "ReactiveUI.Binding.Reactive/12.2.0" : "ReactiveUI.Binding/12.2.0")
             ? "analyzers/dotnet/roslyn4.13/cs/ReactiveUI.Binding.SourceGenerators.dll"
             : null;
     }

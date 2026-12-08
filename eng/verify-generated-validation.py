@@ -622,7 +622,7 @@ def verify_semantic_inputs(project, semantics, require_declarations=True):
     verify_warning_policy(no_warn, policy["publishTrimmed"], policy["redundantSuppressions"], semantics["defines"], sdk_origin)
     verify_aot_configuration(lines, semantics)
     profiles = sorted({value for category, value in lines if category == "profile"})
-    if semantics.get("producerProfiles") != profiles or profiles != ["Avalonia=", "Binding=9.1.0", "Maui=", "Reactive=4.2.0"]:
+    if semantics.get("producerProfiles") != profiles or profiles != ["Avalonia=", "Binding=12.2.0", "Maui=", "Reactive=7.2.0"]:
         raise ValueError("Real package transitive targets did not resolve the exact producer profiles from analyzer assets")
     for kind, key in (("source", "originalSources"), ("reference", "references"), ("analyzer", "analyzers")):
         expected = sorted({value for category, value in lines if category == kind})

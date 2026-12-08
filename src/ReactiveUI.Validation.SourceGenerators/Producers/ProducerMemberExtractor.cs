@@ -17,7 +17,8 @@ namespace ReactiveUI.Validation.SourceGenerators.Producers;
 /// <remarks>
 /// A generator never sees another generator's output, so a call site that binds a property ReactiveUI.SourceGenerators
 /// writes has nothing to bind against. These rules repeat what that generator writes, so the call site can be read as
-/// if its output were already there. They follow the pinned ReactiveUI.SourceGenerators 4.2.0 contract. Adapted from ReactiveUI.Binding.SourceGenerators 9.1.0; see ProducerProfiles.md.
+/// if its output were already there. They follow the pinned ReactiveUI.SourceGenerators 7.2.0 contract. Adapted from
+/// ReactiveUI.Binding.SourceGenerators 9.1.0 and rechecked against 12.2.0; see ProducerProfiles.md.
 /// </remarks>
 internal static class ProducerMemberExtractor
 {

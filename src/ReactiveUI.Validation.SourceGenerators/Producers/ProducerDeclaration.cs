@@ -23,7 +23,7 @@ internal sealed class ProducerDeclaration
         string declaration,
         string? interfaceName = null,
         string? baseType = null,
-        string profile = "ReactiveUI.SourceGenerators/4.2.0",
+        string profile = "ReactiveUI.SourceGenerators/7.2.0",
         Location? location = null)
     {
         Owner = owner;
