@@ -6,10 +6,13 @@ package pair of the latest eligible completed Build for the exact maintained-mai
 SHA; it does not rebuild. The pair is exactly:
 
 - `RunicArtifex.ReactiveUI.Validation.<version>.nupkg`, depending on `ReactiveUI`
-  26.0.1 and `RunicArtifex.DynamicData` 10.0.0;
+  28.1.0, `RunicArtifex.DynamicData` 11.0.0 and `ReactiveUI.Primitives` 10.4.1;
 - `RunicArtifex.ReactiveUI.Validation.Reactive.<version>.nupkg`, depending on
-  `ReactiveUI.Reactive` 26.0.1 and `RunicArtifex.DynamicData.Reactive`
-  10.0.0.
+  `ReactiveUI.Reactive` 28.1.0, `RunicArtifex.DynamicData.Reactive` 11.0.0 and
+  `ReactiveUI.Primitives`/`ReactiveUI.Primitives.Reactive` 10.4.1.
+
+Each package ships `net10.0` and `net11.0` assemblies, with one dependency group per
+target.
 
 The AndroidX packages are not part of a release (see
 [CONTRIBUTING](../../CONTRIBUTING.md#scope)). Earlier releases were published only
@@ -20,8 +23,10 @@ has only the `RunicArtifex.*` IDs, and the guard refuses the legacy IDs.
 ## Build evidence
 
 `resolve`, `download` and `verify` require the current-fork main Build, both core
-hosts and both native hosts, complete core TRX and generated-managed reports for
-each core host, and native/generated reports for the Ubuntu pair consumed by both
+hosts and both native hosts, complete core TRX reports for each core host (the two
+library test projects on `net10.0` and `net11.0`, the generator tests on `net10.0`),
+package smoke reports with a `net10.0` and a `net11.0` consumer per flavor plus the
+`RUVB001` check, generated-managed reports for each core host, and native/generated reports for the Ubuntu pair consumed by both
 native hosts. Artifacts are downloaded by ID and checked against their GitHub
 SHA-256 digests. Linux and Windows package bytes are separately validated because
 the pack outputs are host-specific; the Ubuntu pair is the one released. `stage`
@@ -30,22 +35,23 @@ copies exactly that verified pair into `artifacts/packages`.
 ## Package checks
 
 Every command that takes `--packages` first validates the folder: exactly the two
-`RunicArtifex.*` packages at one major-9 version (stable, such as `9.0.0`, or
-`9.M.P-runic.N`), a single `net10.0`
-dependency group with the pinned ReactiveUI and RunicArtifex.DynamicData cohort and
-no upstream, legacy or opposite-flavor dependency, the MIT license, the bundled
+`RunicArtifex.*` packages at one major-10 version (stable, such as `10.0.0`, or
+`10.M.P-runic.N`; major 10 is the ReactiveUI 28 and `net10.0;net11.0` line, so a
+`9.x` package built on it is refused), `net10.0` and `net11.0` assemblies with one
+dependency group each, every group with the pinned ReactiveUI, RunicArtifex.DynamicData
+and ReactiveUI.Primitives floor and no upstream, legacy or opposite-flavor dependency, the MIT license, the bundled
 generator and flavor-named `buildTransitive` props, and repository URL and commit
 matching the current workflow repository and `GITHUB_SHA`. The fork attribution
 is checked too: authors exactly `ReactiveUI and Contributors, Runic Artifex`, no
 `<owners>` element (nuget.org takes owners from the account), the original
-`Copyright © 2019-… ReactiveUI and Contributors` notice, and a title and
+`Copyright (c) ReactiveUI and Contributors` notice (upstream's wording since #1015, without years), and a title and
 description that start by naming the Runic Artifex fork of ReactiveUI.Validation
 and name the flavor (`ReactiveUI.Primitives` or `System.Reactive`).
 
 ## GitHub release
 
 A `-runic.N` version becomes a GitHub prerelease; a stable version (such as
-`9.0.0`) becomes a regular release. The draft's prerelease flag is checked when
+`10.0.0`) becomes a regular release. The draft's prerelease flag is checked when
 it is created and again before it is published.
 
 `publish` refuses every existing tag or release, creates a draft targeted at the

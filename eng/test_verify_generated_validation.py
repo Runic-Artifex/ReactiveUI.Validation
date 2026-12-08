@@ -802,14 +802,14 @@ class GeneratedGateTests(unittest.TestCase):
         analyzer = folder / "Analyzer.dll"
         analyzer.write_bytes(b"analyzer bytes")
         manifest = folder / "obj/generated-compiler-input.txt"
-        manifest.write_text(f"source|{original}\nreference|{reference}\nanalyzer|{analyzer}\nassembly|Consumer\noutput|Library\ndefine|NET10_0\nlanguage|14.0\nnullable|enable\nallowlist|ReactiveUI.Validation.Generated\nprofile|Reactive=4.2.0\nprofile|Binding=9.1.0\nprofile|Avalonia=\nprofile|Maui=\nnowarn|1701\nnowarn|1702\nnowarn|8002\nredundantSuppressions|\npublishTrimmed|\nilLinkTarget|\npublishAot|\nisAotCompatible|\nenableAotAnalyzer|true\nanalyzerConfig|{config}\n")
+        manifest.write_text(f"source|{original}\nreference|{reference}\nanalyzer|{analyzer}\nassembly|Consumer\noutput|Library\ndefine|NET10_0\nlanguage|14.0\nnullable|enable\nallowlist|ReactiveUI.Validation.Generated\nprofile|Reactive=7.2.0\nprofile|Binding=12.2.0\nprofile|Avalonia=\nprofile|Maui=\nnowarn|1701\nnowarn|1702\nnowarn|8002\nredundantSuppressions|\npublishTrimmed|\nilLinkTarget|\npublishAot|\nisAotCompatible|\nenableAotAnalyzer|true\nanalyzerConfig|{config}\n")
         generated_root = folder / "obj/generated"
         return {"completed": True, "assembly": "Consumer", "output": "Library", "defines": ["NET10_0"],
                 "language": "14.0", "nullable": "enable", "allowlist": ["ReactiveUI.Validation.Generated"],
                 "noWarn": ["1701", "1702", "8002"], "redundantSuppressions": "", "publishTrimmed": "", "ilLinkTarget": "",
                 "aotProperties": {"publishAot": "", "isAotCompatible": "", "enableAotAnalyzer": "true"},
                 "analyzerConfigs": [{"path": str(config), "sha256": VERIFY.NATIVE.digest(config)}],
-                "producerProfiles": ["Avalonia=", "Binding=9.1.0", "Maui=", "Reactive=4.2.0"],
+                "producerProfiles": ["Avalonia=", "Binding=12.2.0", "Maui=", "Reactive=7.2.0"],
                 "manifest": {"path": str(manifest), "sha256": VERIFY.NATIVE.digest(manifest)},
                 "originalSources": [{"path": str(original), "sha256": VERIFY.NATIVE.digest(original)}],
                 "references": [{"path": str(reference), "sha256": VERIFY.NATIVE.digest(reference)}],

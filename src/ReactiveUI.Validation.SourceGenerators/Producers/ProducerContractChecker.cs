@@ -1,4 +1,4 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
@@ -248,7 +248,7 @@ internal static class ProducerContractChecker
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string MissingInterface(INamedTypeSymbol owner, string target) =>
         owner.ContainingType is not null && target == "global::ReactiveUI.IReactiveObject"
-            ? "missing interface: ReactiveUI.SourceGenerators 4.2.0 emits [IReactiveObject] implementations at namespace scope; "
+            ? "missing interface: ReactiveUI.SourceGenerators 7.2.0 emits [IReactiveObject] implementations at namespace scope; "
                 + "use a top-level generated class or explicitly declare the ReactiveObject base/IReactiveObject implementation"
             : "missing interface";
 

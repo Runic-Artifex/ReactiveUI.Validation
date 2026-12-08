@@ -27,10 +27,15 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2 # v5.3.0
         env:
-          # A job-owned root, so `dotnet` is the locked .NET 10 host rather than a newer one the image preinstalls.
+          # A job-owned root, so `dotnet` is the locked host rather than a newer one the image preinstalls.
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
+          # global.json selects SDK 11.0.100; SDK 10.0.404 only brings the .NET 10.0.15 runtime the net10.0 builds run on.
+          dotnet-version: 10.0.404
           global-json-file: global.json
+      - name: Check the .NET SDK and runtimes
+        shell: bash
+        run: bash eng/ci/check-dotnet.sh
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.x'
@@ -45,16 +50,26 @@ jobs:
           node eng/upstream/test-collect-inventory.mjs
           node eng/upstream/test-prepare-review.mjs
           node eng/upstream/test-review-issue.mjs
-      - name: Build .NET 10
+      - name: Build net10.0 and net11.0
         working-directory: src
         run: dotnet build ReactiveUI.Validation.slnx -c Release -warnaserror
-      - name: Test both flavors
+      - name: Test both flavors on both frameworks
         working-directory: src
         run: dotnet test --solution ReactiveUI.Validation.slnx -c Release -- --maximum-parallel-tests 4 --report-trx
       - name: Run Primitives collection example
         run: dotnet run --project examples/CollectionValidation/Primitives/CollectionValidation.Primitives.csproj -c Release
       - name: Run Reactive collection example
         run: dotnet run --project examples/CollectionValidation/Reactive/CollectionValidation.Reactive.csproj -c Release
+      - name: Run Primitives checkout example on both frameworks
+        shell: bash
+        run: |
+          dotnet run --project src/examples/Checkout/Checkout.csproj -c Release -f net10.0
+          dotnet run --project src/examples/Checkout/Checkout.csproj -c Release -f net11.0
+      - name: Run Reactive checkout example on both frameworks
+        shell: bash
+        run: |
+          dotnet run --project src/examples/Checkout.Reactive/Checkout.Reactive.csproj -c Release -f net10.0
+          dotnet run --project src/examples/Checkout.Reactive/Checkout.Reactive.csproj -c Release -f net11.0
       - name: Pack Runic libraries
         working-directory: src
         run: dotnet pack ReactiveUI.Validation.slnx -c Release --no-build -o ../artifacts/packages

@@ -2,6 +2,7 @@
 """Verify package-only examples; native publishing is serialized by the native gate."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -19,15 +20,16 @@ BASELINE_VALIDATION_HASHES = {
 # local feed; the candidate's RunicArtifex.DynamicData pair restores from NuGet.org
 # and its restored (repository-signed) archives are checked after the build.
 BASELINE_DYNAMICDATA = ("Runic.DynamicData", "10.0.0-runic.5")
-CURRENT_DYNAMICDATA = ("RunicArtifex.DynamicData", "10.0.0")
+# The current pair and its NuGet.org SHA-256 pins come from the one place the cohort is pinned.
+_SPEC = importlib.util.spec_from_file_location("fork_dependencies", REPO / "eng/restore-fork-dependencies.py")
+_DEPENDENCIES = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_DEPENDENCIES)
+CURRENT_DYNAMICDATA = ("RunicArtifex.DynamicData", _DEPENDENCIES.CURRENT_VERSION)
 BASELINE_DYNAMICDATA_HASHES = {
     f"Runic.DynamicData.{BASELINE_DYNAMICDATA[1]}.nupkg": "ebd6e4329af148f8a1b3caa00e1391726e2379872b027a693cce787718055366",
     f"Runic.DynamicData.Reactive.{BASELINE_DYNAMICDATA[1]}.nupkg": "49f3e11fdd62b357b376ee26b45deca94cbfc1a52a918bc228aff09c92fc5268",
 }
-CURRENT_DYNAMICDATA_HASHES = {
-    "RunicArtifex.DynamicData": "8cbb24bad17666d45ea429465314b535e0b459b1910cb4f5fa2a23bd531014ac",
-    "RunicArtifex.DynamicData.Reactive": "2fc449f7f33888f19d377f08ad99880cd89714b7305719a1f15758f2b906e9e3",
-}
+CURRENT_DYNAMICDATA_HASHES = dict(_DEPENDENCIES.DIGESTS)
 DYNAMICDATA_FAMILIES = ("Runic.DynamicData", "RunicArtifex.DynamicData")
 # The released baseline keeps its GitHub-release-only Runic IDs; the candidate is
 # the RunicArtifex ID published on NuGet.org.

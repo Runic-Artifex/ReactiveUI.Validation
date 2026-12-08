@@ -11,13 +11,15 @@ Use `RunicArtifex.ReactiveUI.Validation` with ReactiveUI/RunicArtifex.DynamicDat
 RunicArtifex.DynamicData.Reactive. Keep exactly one matching flavor. Imports are
 `ReactiveUI.Validation.Extensions`, `.Contexts`, `.Helpers`, `.Abstractions`,
 `.States` and `.Capabilities`, or the same namespaces below
-`ReactiveUI.Validation.Reactive`. The dependency cohort is ReactiveUI 26.0.1 and
-RunicArtifex.DynamicData 10.0.0 from NuGet.org.
+`ReactiveUI.Validation.Reactive`. The dependency cohort is ReactiveUI 28.1.0
+(ReactiveUI.Primitives 10.4.1 or later) and RunicArtifex.DynamicData 11.0.0 from
+NuGet.org; both packages ship `net10.0` and `net11.0` assemblies.
 
 Both core packages embed `ReactiveUI.Validation.SourceGenerators.dll` and
 flavor-named `buildTransitive` props allowlisting `ReactiveUI.Validation.Generated`.
 Keep both analyzer and build assets and compile with a .NET 10 SDK (10.0.100 or
-later) and C# 14; an older compiler fails the build with `RUVB001`. No
+later) and C# 14 or later (C# 15 is the `net11.0` default); an older compiler fails
+the build with `RUVB001`. No
 additional generator package is needed. If generation is missing, inspect the
 real compiler analyzer inputs and imported props.
 

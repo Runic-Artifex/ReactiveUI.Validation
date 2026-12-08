@@ -5,13 +5,13 @@
     <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Copyright>Copyright © 2019-$([System.DateTime]::Now.ToString(`yyyy`)) ReactiveUI and Contributors</Copyright>
+    <Copyright>Copyright (c) ReactiveUI and Contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/Runic-Artifex/ReactiveUI.Validation/</PackageProjectUrl>
     <PackageIconUrl>https://github.com/Runic-Artifex/ReactiveUI.Validation/blob/main/media/logo.png?raw=true</PackageIconUrl>
     <!-- Upstream authorship and copyright are kept; nuget.org takes owners from the account, so no Owners. -->
     <Authors>ReactiveUI and Contributors, Runic Artifex</Authors>
-    <Description>The Runic Artifex fork of ReactiveUI.Validation for .NET 10.</Description>
+    <Description>The Runic Artifex fork of ReactiveUI.Validation for .NET 10 and .NET 11.</Description>
     <PackageTags>reactiveui;validation library;reactive programming;netcore</PackageTags>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -21,6 +21,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsTestProject>$(MSBuildProjectName.Contains('Tests'))</IsTestProject>
     <IsSampleProject>$(MSBuildProjectDirectory.Contains('samples'))</IsSampleProject>
+    <IsExampleProject>$(MSBuildProjectDirectory.Replace('\', '/').Contains('/src/examples/'))</IsExampleProject>
     <DebugType>Embedded</DebugType>
     <!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -45,6 +46,12 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <!-- The tests and examples consume the generator like an application: on net11.0 they compile with the language
+       version a net11.0 application gets by default (C# 15), so generated code is exercised there too. -->
+  <PropertyGroup Condition="('$(IsTestProject)' == 'true' or '$(IsExampleProject)' == 'true') and '$(TargetFramework)' == 'net11.0'">
+    <LangVersion>15.0</LangVersion>
+  </PropertyGroup>
+
   <!-- Audit the two shipped shared-source libraries; legacy reflection APIs
        retain their trimming annotations at the caller boundary. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'ReactiveUI.Validation' or '$(MSBuildProjectName)' == 'ReactiveUI.Validation.Reactive'">
@@ -58,14 +65,15 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- Match RunicArtifex.DynamicData's .NET 10-only support policy. -->
-    <LibraryTargetFrameworks>net10.0</LibraryTargetFrameworks>
-    <TestTargetFrameworks>net10.0</TestTargetFrameworks>
+    <!-- Match RunicArtifex.DynamicData's net10.0;net11.0 support policy; no .NET Framework or platform targets. -->
+    <LibraryTargetFrameworks>net10.0;net11.0</LibraryTargetFrameworks>
+    <TestTargetFrameworks>net10.0;net11.0</TestTargetFrameworks>
     <MauiAndroidTargets>net10.0-android36.0</MauiAndroidTargets>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)..\media\logo.png" Pack="true" PackagePath="\" />
+    <!-- LICENSE/LICENSE, as in every released package; the release guard compares it with the repository LICENSE. -->
     <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="LICENSE" />
     <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>

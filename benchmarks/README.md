@@ -3,15 +3,16 @@
 This separate .NET 10 solution measures the two core validation flavors for the
 work proposed in upstream [#117](https://github.com/reactiveui/ReactiveUI.Validation/issues/117).
 Both executables compile the same source files, reference their matching core
-project, and restore that project's existing ReactiveUI 26.0.1 / released
-RunicArtifex.DynamicData 10.0.0 dependency cohort from NuGet.org. No benchmark dependency is
+project, and restore that project's existing ReactiveUI 28.1.0 / released
+RunicArtifex.DynamicData 11.0.0 dependency cohort from NuGet.org. No benchmark dependency is
 added to the normal core solution, tests, package graph, or release workflow.
 The benchmark executables set `IsPackable=false` and `IsTestProject=false`.
 
 BenchmarkDotNet is pinned separately at **0.15.8**, the latest stable package
 verified on 2026-10-05 from [NuGet](https://www.nuget.org/packages/BenchmarkDotNet/0.15.8)
 and the [official changelog](https://benchmarkdotnet.org/changelog/v0.15.8.html).
-It supports .NET 10; this solution uses the repository's SDK **10.0.403** pin.
+It supports .NET 10; this solution targets `net10.0` and uses the repository's SDK **11.0.100** pin,
+with the .NET 10 runtime beside it.
 The tooling pin belongs to `benchmarks/Directory.Build.props`, leaving the core
 central dependency pins unchanged.
 

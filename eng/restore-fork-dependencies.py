@@ -20,12 +20,14 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 FEED = ROOT / "artifacts" / "dependencies"
-CURRENT_VERSION = "10.0.0"
+CURRENT_VERSION = "11.0.0"
 DIGESTS = {
-    "RunicArtifex.DynamicData": "7cbf33435ca72c38a7408616ab75cf26cfe3eb78c7de1e50ced98d7aabfc417d",
-    "RunicArtifex.DynamicData.Reactive": "683453a39ed1dcf0c0eab4872af2fb9fac6add66e7e34e18dd09ddcd6b41d43e",
+    "RunicArtifex.DynamicData": "407d6b3ea14dbd1d78baf210a5538f9f83b05bc3f7e31d9e2b96675ca8e3016c",
+    "RunicArtifex.DynamicData.Reactive": "7f5af1311a29f1752754227f826074eeb1a12f9c79b4f7bd7ddc5fcf9b7940be",
 }
 LEGACY_VERSION = "10.0.0-runic.5"
+# The ReactiveUI cohort the released Validation baseline (8.1.0-runic.0.790.17) was built on.
+LEGACY_REACTIVE_UI_VERSION = "26.0.1"
 LEGACY_DIGESTS = {
     "Runic.DynamicData": "ebd6e4329af148f8a1b3caa00e1391726e2379872b027a693cce787718055366",
     "Runic.DynamicData.Reactive": "49f3e11fdd62b357b376ee26b45deca94cbfc1a52a918bc228aff09c92fc5268",

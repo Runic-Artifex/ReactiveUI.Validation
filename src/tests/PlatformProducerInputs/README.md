@@ -4,7 +4,7 @@ This restore-only .NET 10 project supplies real framework metadata and real name
 generators to `PlatformProducerCompilerTests`. It does not build a MAUI workload,
 an Avalonia application, a native UI host, or a new shipping platform package.
 The core test project's Roslyn driver co-runs these packaged producers with
-ReactiveUI.SourceGenerators 4.2.0, matching Binding 9.1.0 and Validation.
+ReactiveUI.SourceGenerators 7.2.0, matching Binding 12.2.0 and Validation.
 WPF and WinUI members supplied before C# compilation continue through the
 existing declared-symbol route; these fixtures do not add their workloads or a
 new producer frontend.

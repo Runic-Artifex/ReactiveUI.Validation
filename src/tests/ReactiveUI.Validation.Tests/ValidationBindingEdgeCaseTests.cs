@@ -1,4 +1,4 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
@@ -111,12 +111,12 @@ public class ValidationBindingEdgeCaseTests
         _ = view.ViewModel!.ValidationRule(
             vm => vm.Name,
             view.ViewModel!.WhenAnyValue(
-                vm => vm.Name,
+                static vm => vm.Name,
                 static name => (IValidationState)new CustomValidationState(
                     !string.IsNullOrWhiteSpace(name),
                     nameErrorMessage)));
 
-        _ = view.Bind(view.ViewModel, x => x.Name, x => x.NameLabel);
+        _ = view.Bind(view.ViewModel, static x => x.Name, static x => x.NameLabel);
         _ = view.BindValidationUnsafe(view.ViewModel, x => x.Name, x => x.NameErrorLabel);
 
         using (Assert.Multiple())
@@ -146,12 +146,12 @@ public class ValidationBindingEdgeCaseTests
         _ = view.ViewModel!.ValidationRule(
             vm => vm.Name,
             view.ViewModel!.WhenAnyValue(
-                vm => vm.Name,
+                static vm => vm.Name,
                 static name => new CustomValidationState(
                     !string.IsNullOrWhiteSpace(name),
                     nameErrorMessage)));
 
-        _ = view.Bind(view.ViewModel, x => x.Name, x => x.NameLabel);
+        _ = view.Bind(view.ViewModel, static x => x.Name, static x => x.NameLabel);
         _ = view.BindValidationUnsafe(view.ViewModel, x => x.Name, x => x.NameErrorLabel);
 
         using (Assert.Multiple())

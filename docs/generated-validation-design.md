@@ -41,7 +41,8 @@ sources: `analyzers/dotnet/roslyn5.0/cs` against Roslyn 5.0 (the .NET SDK
 also embed flavor-named `buildTransitive` props that add
 `ReactiveUI.Validation.Generated` to `InterceptorsNamespaces` and expose
 producer-version properties. Consumers must keep both assets and compile with a
-.NET 10 SDK (10.0.100 or later) and C# 14; no separate generator package is
+.NET 10 SDK (10.0.100 or later) and C# 14 or later (a `net11.0` project's default
+C# 15 included; earlier versions get `RUVG003`); no separate generator package is
 needed. An older compiler would receive no generator, so every normal call would
 fail at run time. Instead, the props fail the build with `RUVB001` when
 `CompilerApiVersion` is below `roslyn5.0` (the property NuGet uses to select the
@@ -193,7 +194,7 @@ For undeclared members (`[Reactive]` fields, `[IReactiveObject]` notification
 interfaces, commands, collections, marked XAML controls), the generator builds a
 private declaration projection for the exact
 [producer profiles](../src/ReactiveUI.Validation.SourceGenerators/Producers/ProducerProfiles.md)
-(SourceGenerators 4.2.0, Binding 9.1.0, Avalonia 12.1.3, MAUI 10.0.110). This is
+(SourceGenerators 7.2.0, Binding 12.2.0, Avalonia 12.1.3, MAUI 10.0.110). This is
 the same approach Binding uses internally: add a synthetic tree to a copy of
 the compilation, read the original call sites against it, and **never emit the
 tree**. Real producers own implementations, notifications, initialization and

@@ -1,4 +1,4 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Immutable;
@@ -383,6 +383,38 @@ public sealed class CompilerTests
         await Assert.That(await result.Compilation.WithAnalyzers([new ValidationDispatchAnalyzer()]).GetAnalyzerDiagnosticsAsync()).IsEmpty();
     }
 
+    /// <summary>Intercepts from C# 14 on, so a net11.0 consumer's default C# 15 is served, and rejects older versions.</summary>
+    /// <param name="version">The caller's language version.</param>
+    /// <param name="admitted">Whether the call is intercepted.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments(LanguageVersion.CSharp13, false)]
+    [Arguments(LanguageVersion.CSharp14, true)]
+    [Arguments(LanguageVersion.Preview, true)]
+    public async Task InterceptionNeedsCSharp14OrLater(LanguageVersion version, bool admitted)
+    {
+        const string source = """
+            using ReactiveUI;
+            using ReactiveUI.Validation.Abstractions;
+            using ReactiveUI.Validation.Contexts;
+            using ReactiveUI.Validation.Extensions;
+            public sealed partial class Model : ReactiveObject, IValidatableViewModel
+            {
+                public partial string? Name { get; set; }
+                public IValidationContext ValidationContext { get; } = new ValidationContext();
+                public static void Attach() => new Model().ValidationRule(static x => x.Name, static x => false, "bad");
+            }
+            """;
+        var result = Generate(source, new PartialPropertyGenerator(), parseOptions: ParseOptions.WithLanguageVersion(version));
+        await Assert.That(result.Diagnostics.Any(static diagnostic => diagnostic.Id == "RUVG003")).IsEqualTo(!admitted);
+        await Assert.That(result.Generated.Contains("InterceptsLocation", StringComparison.Ordinal)).IsEqualTo(admitted);
+        if (admitted)
+        {
+            await Assert.That(result.Diagnostics).IsEmpty();
+            await Assert.That(result.Compilation.GetDiagnostics().Any(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsFalse();
+        }
+    }
+
     /// <summary>Executes a private model through its legal partial lexical host.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
@@ -526,13 +558,15 @@ public sealed class CompilerTests
     /// <param name="source">The original caller source.</param>
     /// <param name="extraGenerator">Another generator participating in the same compiler round.</param>
     /// <param name="includeValidationGenerator">Whether to run validation generation.</param>
+    /// <param name="parseOptions">The caller's language options, by default the shipping C# 14 contract.</param>
     /// <returns>The final compilation and generation evidence.</returns>
-    private static CompilationResult Generate(string source, IIncrementalGenerator? extraGenerator = null, bool includeValidationGenerator = true)
+    private static CompilationResult Generate(string source, IIncrementalGenerator? extraGenerator = null, bool includeValidationGenerator = true, CSharpParseOptions? parseOptions = null)
     {
+        parseOptions ??= ParseOptions;
         var references = CompilerTestReferences.CreateDefault();
         var compilation = CSharpCompilation.Create(
             $"GeneratedTest{Guid.NewGuid():N}",
-            [CSharpSyntaxTree.ParseText(source, ParseOptions, CallerPath)],
+            [CSharpSyntaxTree.ParseText(source, parseOptions, CallerPath)],
             references,
             new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
         var generators = new List<ISourceGenerator>();
@@ -546,7 +580,7 @@ public sealed class CompilerTests
             generators.Add(extraGenerator.AsSourceGenerator());
         }
 
-        GeneratorDriver driver = CSharpGeneratorDriver.Create(generators, parseOptions: ParseOptions);
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(generators, parseOptions: parseOptions);
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var generated, out var diagnostics);
         var result = driver.GetRunResult();
         return new(generated, diagnostics, string.Join("\n", result.GeneratedTrees.Select(static tree => tree.ToString())));

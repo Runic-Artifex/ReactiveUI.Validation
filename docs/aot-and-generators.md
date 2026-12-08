@@ -34,9 +34,9 @@ shows that route. The generated route is described in the
 ## The three ReactiveUI integration points
 
 `ReactiveUI.Binding` (and `ReactiveUI.Binding.Reactive`) is runtime binding
-infrastructure already in the ReactiveUI 26.0.1 graph; both Validation projects
+infrastructure already in the ReactiveUI 28.1.0 graph; both Validation projects
 use its observation helpers. Its analyzer assets
-(`ReactiveUI.Binding.SourceGenerators` 9.1.0) arrive transitively. Its
+(`ReactiveUI.Binding.SourceGenerators` 12.2.0) arrive transitively. Its
 interceptors rewrite recognized `WhenAnyValue`/`BindTo` calls in the
 *consuming* compilation; they cannot rewrite calls inside the compiled Validation
 DLL. Validation's context and helper OAPH `ToProperty` calls are themselves
@@ -44,9 +44,11 @@ intercepted when Validation is built, so the package does not call
 `ToPropertyUnsafe`. Removing those analyzer assets from the Validation build
 would leave the unsuffixed runtime stubs.
 
-`ReactiveUI.SourceGenerators` (4.2.0) generates view-model boilerplate:
-reactive properties, commands and notification members. In the 4.x split,
-`[ObservableAsProperty]` and view generation belong to Binding. Neither generator
+`ReactiveUI.SourceGenerators` (7.2.0) generates view-model boilerplate:
+reactive properties, commands and notification members. `[ObservableAsProperty]`
+still belongs to Binding; 7.2 also adds `[IViewFor]`, `[RegisterView]`,
+`[AutoPersist]` and `[ReactiveValidation]` generators, whose output the Validation
+generator does not predict (declare those members for normal Validation calls). Neither generator
 implements Validation rule selection, registration, binding lifetime or
 assignment. Validation's own generator sees their output through declared
 partial members or its private producer projection
@@ -56,7 +58,7 @@ inferring availability from a nuspec entry.
 
 Generators run independently: code emitted by one is not intercepted by another.
 The Validation generator therefore emits direct runtime operations rather than
-fresh `WhenAnyValue` calls. Binding 9.1.0 handles some calls with types its
+fresh `WhenAnyValue` calls. Binding 12.2.0 handles some calls with types its
 generated code cannot name; if an anonymous or private selector still fails in
 Binding, reproduce the exact selector and inspect its diagnostics before adding a
 Validation workaround.

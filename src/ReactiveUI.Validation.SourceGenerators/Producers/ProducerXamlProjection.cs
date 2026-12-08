@@ -1,9 +1,10 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from ReactiveUI.Binding.SourceGenerators 9.1.0, commit
 // 05c45cec845835d670960fac733bb302bc1c1071, Helpers/XamlPageReader.cs and
-// Helpers/XamlMemberResolver.cs. This frontend describes declarations only;
+// Helpers/XamlMemberResolver.cs, and rechecked against 12.2.0 (commit a81d20dbd8a24a3f78b27fed689d78f33767f769
+// of reactiveui/ReactiveUI.SourceGenerators). This frontend describes declarations only;
 // the platform generator remains responsible for emitting and initializing them.
 // Platform contracts: Avalonia 12.1.3 at
 // 8eeda4f6f546165b3f72e63c9f42247abb306905 and MAUI 10.0.110 at

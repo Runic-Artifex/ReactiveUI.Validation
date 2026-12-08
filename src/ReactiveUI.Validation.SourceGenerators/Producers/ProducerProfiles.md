@@ -10,17 +10,34 @@ The reference contracts are MIT licensed:
 
 | Producer | Version | Source revision |
 | --- | --- | --- |
-| ReactiveUI.SourceGenerators | 4.2.0 | `c8a8c38dd7192073540e187b8e8abc8d53e16b1a` |
-| ReactiveUI.Binding.SourceGenerators, including Reactive flavor | 9.1.0 | `05c45cec845835d670960fac733bb302bc1c1071` |
+| ReactiveUI.SourceGenerators | 7.2.0 | `a81d20dbd8a24a3f78b27fed689d78f33767f769` |
+| ReactiveUI.Binding.SourceGenerators, including Reactive flavor | 12.2.0 | `a81d20dbd8a24a3f78b27fed689d78f33767f769` |
 | Avalonia.Generators (Avalonia package) | 12.1.3 | `8eeda4f6f546165b3f72e63c9f42247abb306905` |
 | Microsoft.Maui.Controls.SourceGen | 10.0.110 | `6c379bf1dc24461a985a093be3fd8a3e9bc6fc00` |
 
+Both ReactiveUI producers are built from one
+[reactiveui/ReactiveUI.SourceGenerators](https://github.com/reactiveui/ReactiveUI.SourceGenerators)
+revision since they were combined (reactiveui/ReactiveUI.SourceGenerators#524); they are the versions ReactiveUI 28.1.0
+depends on. The profiles moved from SourceGenerators 4.2.0 (`c8a8c38`) and Binding
+9.1.0 (`05c45ce`) with the ReactiveUI 28 cohort. The compiler tests run the actual
+7.2.0 and 12.2.0 generators against the projection and the final contract check,
+and every case kept its result, including the nested `[IReactiveObject]` drift below.
+SourceGenerators 7.2 also adds `[IViewFor]`, `[RegisterView]`, `[AutoPersist]` and
+`[ReactiveValidation]` generators; the projection does not model their output, so a
+normal Validation call that depends on it fails at build time like any other
+undeclared member. Declare those members, or use an explicit typed descriptor.
+
+| Earlier reference | Version | Source revision |
+| --- | --- | --- |
+| ReactiveUI.SourceGenerators | 4.2.0 | `c8a8c38dd7192073540e187b8e8abc8d53e16b1a` |
+| ReactiveUI.Binding.SourceGenerators, including Reactive flavor | 9.1.0 | `05c45cec845835d670960fac733bb302bc1c1071` |
+
 `ProducerMemberExtractor` adapts Binding's
-`Helpers/SourceGeneratorsMemberExtractor.cs`; `ProducerProjection` adapts the
+`Helpers/SourceGeneratorsMemberExtractor.cs` (9.1.0); `ProducerProjection` adapts the
 declaration-only architecture in `Generators/SourceGeneratorsCompilation.cs`.
 `ProducerXamlProjection` retains attribution for Binding's XAML reader/resolver.
 The inherited copyright notices and the repository MIT license apply. Semantic
-details also follow the actual 4.2 producer executors: nullable type rendering,
+details also follow the actual producer executors (rechecked for 7.2): nullable type rendering,
 private-protected access, field inheritance/required/init settings, notification
 inheritance, command return/parameter/naming rules, collection getters/setters,
 declared partial properties and generated host contracts.
@@ -37,7 +54,7 @@ validity diagnostics, implementation, notification and initialization behavior.
 The checks do not certify arbitrary producer versions from a matching property
 name.
 
-The pinned 4.2.0 `[IReactiveObject]` executor emits its implementation at namespace
+The pinned 7.2.0 `[IReactiveObject]` executor, like 4.2.0, emits its implementation at namespace
 scope and does not wrap nested containing types. A nested attributed class that
 depends on that generated interface therefore fails the final contract check
 with `RUVG008`. Use a top-level generated class, or explicitly declare the

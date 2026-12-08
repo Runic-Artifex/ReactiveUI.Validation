@@ -8,7 +8,9 @@
     <None Include="$(MSBuildThisFileDirectory)ReactiveUI.Validation.SourceGenerators/bin/$(Configuration)/netstandard2.0/ReactiveUI.Validation.SourceGenerators.dll" Pack="true" PackagePath="analyzers/dotnet/roslyn5.9/cs" />
     <None Include="$(MSBuildThisFileDirectory)ReactiveUI.Validation.SourceGenerators/buildTransitive/RunicArtifex.ReactiveUI.Validation.props" Pack="true" PackagePath="buildTransitive/$(PackageId).props" />
   </ItemGroup>
-  <ItemGroup Condition="'$(IsTestProject)' == 'true' and '$(MSBuildProjectName)' != 'ReactiveUI.Validation.SourceGenerators.Tests'">
+  <!-- The examples consume the libraries by project reference, so they take the generator directly, as a package consumer
+       gets it from the analyzer assets; their normal validation calls are intercepted like an application's. -->
+  <ItemGroup Condition="('$(IsTestProject)' == 'true' and '$(MSBuildProjectName)' != 'ReactiveUI.Validation.SourceGenerators.Tests') or '$(IsExampleProject)' == 'true'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)ReactiveUI.Validation.SourceGenerators/ReactiveUI.Validation.SourceGenerators.csproj" ReferenceOutputAssembly="false" OutputItemType="Analyzer" PrivateAssets="all" />
   </ItemGroup>
   <PropertyGroup>

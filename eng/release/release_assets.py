@@ -44,11 +44,21 @@ EXPECTED_ARTIFACTS = {
     "generated-validation-linux-x64", "generated-validation-win-x64",
 }
 NS = {"n": "http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd"}
-# Major 9: a stable version (9.0.0) or a -runic.N prerelease of a main line (9.1.0-runic.3).
-VERSION_PATTERN = r"9\.\d+\.\d+(?:-runic\.\d+)?"
-REACTIVE_UI_VERSION = "26.0.1"
-DYNAMIC_DATA_VERSION = "10.0.0"
+# Major 10, the ReactiveUI 28 and net10.0;net11.0 line: a stable version (10.0.0) or a -runic.N prerelease of a
+# main line (10.1.0-runic.3). A 9.x package from main carries the new cohort under the old major and is refused.
+VERSION_PATTERN = r"10\.\d+\.\d+(?:-runic\.\d+)?"
+REACTIVE_UI_VERSION = "28.1.0"
+DYNAMIC_DATA_VERSION = "11.0.0"
+# The ReactiveUI.Primitives floor (10.4.0 has a scheduler race, reactiveui/Primitives#285).
+PRIMITIVES_VERSION = "10.4.1"
+LIBRARY_FRAMEWORKS = ("net10.0", "net11.0")
+# Every core test project runs on each library target; the generator tests drive a compiler and stay on net10.0.
+TEST_REPORTS = {("ReactiveUI.Validation.Tests", "net10.0"), ("ReactiveUI.Validation.Tests", "net11.0"),
+                ("ReactiveUI.Validation.Reactive.Tests", "net10.0"), ("ReactiveUI.Validation.Reactive.Tests", "net11.0"),
+                ("ReactiveUI.Validation.SourceGenerators.Tests", "net10.0")}
 AUTHORS = "ReactiveUI and Contributors, Runic Artifex"
+# Upstream's notice since #1015, without years (D088.7).
+COPYRIGHT = "Copyright (c) ReactiveUI and Contributors"
 FORK_NAME = "Runic Artifex fork of ReactiveUI.Validation"
 
 
@@ -264,8 +274,8 @@ def verify_attribution(name, metadata, text, reactive):
         fail(f'{name} authors must be "{AUTHORS}"')
     if metadata.find("n:owners", NS) is not None:
         fail(f"{name} must not declare <owners>; nuget.org takes owners from the account")
-    if not re.fullmatch(r"Copyright © 2019-.*\bReactiveUI and Contributors", text("copyright")):
-        fail(f"{name} must keep the ReactiveUI and Contributors copyright")
+    if text("copyright") != COPYRIGHT:
+        fail(f'{name} copyright must be "{COPYRIGHT}"')
     flavor = "System.Reactive" if reactive else "ReactiveUI.Primitives"
     for field in ("title", "description"):
         value = text(field)
@@ -285,15 +295,16 @@ def verify_package(path, package_id, source):
     required = {f"{package_id}.nuspec", "README.md", "logo.png", "LICENSE/LICENSE",
                 "analyzers/dotnet/roslyn5.0/cs/ReactiveUI.Validation.SourceGenerators.dll",
                 "analyzers/dotnet/roslyn5.9/cs/ReactiveUI.Validation.SourceGenerators.dll",
-                f"buildTransitive/{package_id}.props", f"lib/net10.0/{assembly}.dll", f"lib/net10.0/{assembly}.xml"}
+                f"buildTransitive/{package_id}.props",
+                *(f"lib/{framework}/{assembly}.{extension}" for framework in LIBRARY_FRAMEWORKS for extension in ("dll", "xml"))}
     names = archive.namelist()
     if any(names.count(entry) != 1 for entry in required) or not required <= set(names):
         fail(f"{path.name} is missing or repeats required package content")
     if archive.read("LICENSE/LICENSE") != (ROOT / "LICENSE").read_bytes():
         fail(f"{path.name} does not contain the repository MIT license")
     frameworks = {entry.split("/")[1] for entry in names if entry.startswith("lib/") and entry.endswith(".dll")}
-    if frameworks != {"net10.0"}:
-        fail(f"{path.name} does not contain only net10.0 assemblies")
+    if frameworks != set(LIBRARY_FRAMEWORKS):
+        fail(f"{path.name} does not contain exactly the {' and '.join(LIBRARY_FRAMEWORKS)} assemblies")
     root = ET.fromstring(archive.read(f"{package_id}.nuspec"))
     metadata = root.find("n:metadata", NS)
     if metadata is None:
@@ -310,22 +321,14 @@ def verify_package(path, package_id, source):
             repository.get("url") != "https://github.com/Runic-Artifex/ReactiveUI.Validation" or repository.get("commit") != source):
         fail(f"{path.name} has incorrect license or source provenance")
     groups = metadata.findall("n:dependencies/n:group", NS)
-    if len(groups) != 1 or groups[0].get("targetFramework") != "net10.0":
+    if sorted(group.get("targetFramework") or "" for group in groups) != sorted(LIBRARY_FRAMEWORKS):
         fail(f"{path.name} has incorrect dependency target")
     if metadata.findall("n:dependencies/n:dependency", NS):
-        fail(f"{path.name} declares dependencies outside its net10.0 group")
-    dependencies = {}
-    for item in groups[0].findall("n:dependency", NS):
-        name = item.get("id")
-        folded = name.casefold() if isinstance(name, str) else None
-        if not folded or folded in dependencies:
-            fail(f"{path.name} has duplicate or malformed dependencies")
-        dependencies[folded] = item.get("version")
-    expected = ((("ReactiveUI.Reactive", REACTIVE_UI_VERSION), ("RunicArtifex.DynamicData.Reactive", DYNAMIC_DATA_VERSION)) if reactive
-                else (("ReactiveUI", REACTIVE_UI_VERSION), ("RunicArtifex.DynamicData", DYNAMIC_DATA_VERSION)))
-    for name, version_pin in expected:
-        if dependencies.get(name.casefold()) not in {version_pin, f"[{version_pin}]"}:
-            fail(f"{path.name} does not pin {name} at {version_pin}")
+        fail(f"{path.name} declares dependencies outside its target groups")
+    expected = ((("ReactiveUI.Reactive", REACTIVE_UI_VERSION), ("RunicArtifex.DynamicData.Reactive", DYNAMIC_DATA_VERSION),
+                 ("ReactiveUI.Primitives", PRIMITIVES_VERSION), ("ReactiveUI.Primitives.Reactive", PRIMITIVES_VERSION)) if reactive
+                else (("ReactiveUI", REACTIVE_UI_VERSION), ("RunicArtifex.DynamicData", DYNAMIC_DATA_VERSION),
+                      ("ReactiveUI.Primitives", PRIMITIVES_VERSION)))
     opposite_suffix = "" if reactive else ".Reactive"
     # The legacy Runic.* IDs are GitHub-release-only and never part of a new release.
     forbidden = {"DynamicData", "DynamicData.Reactive", "ReactiveUI.Validation", "ReactiveUI.Validation.Reactive",
@@ -333,9 +336,20 @@ def verify_package(path, package_id, source):
                  f"RunicArtifex.DynamicData{opposite_suffix}", f"ReactiveUI{opposite_suffix}",
                  f"RunicArtifex.ReactiveUI.Validation{opposite_suffix}"}
     if not reactive:
-        forbidden.add("System.Reactive")
-    if set(dependencies) & {name.casefold() for name in forbidden}:
-        fail(f"{path.name} declares an upstream or opposite-flavor dependency")
+        forbidden |= {"System.Reactive", "ReactiveUI.Primitives.Reactive"}
+    for group in groups:
+        dependencies = {}
+        for item in group.findall("n:dependency", NS):
+            name = item.get("id")
+            folded = name.casefold() if isinstance(name, str) else None
+            if not folded or folded in dependencies:
+                fail(f"{path.name} has duplicate or malformed dependencies")
+            dependencies[folded] = item.get("version")
+        for name, version_pin in expected:
+            if dependencies.get(name.casefold()) not in {version_pin, f"[{version_pin}]"}:
+                fail(f"{path.name} does not pin {name} at {version_pin} for {group.get('targetFramework')}")
+        if set(dependencies) & {name.casefold() for name in forbidden}:
+            fail(f"{path.name} declares an upstream or opposite-flavor dependency")
     return version, sha256(path)
 
 
@@ -372,10 +386,11 @@ def require_package(report, key, package, label, require_repository_commit=False
 
 
 def verify_trx(artifact):
-    expected = {"ReactiveUI.Validation.Tests", "ReactiveUI.Validation.Reactive.Tests", "ReactiveUI.Validation.SourceGenerators.Tests"}
     reports = list((Path(artifact) / "src" / "TestResults").glob("*.trx"))
-    names = {path.name.split("_net10.0", 1)[0] for path in reports}
-    if names != expected or len(reports) != len(expected):
+    # dotnet test names each report <assembly>_<framework>_<architecture>.trx.
+    names = {match.groups() if (match := re.fullmatch(r"(.+)_(net\d+\.\d+)_[A-Za-z0-9]+\.trx", path.name)) else (path.name, None)
+             for path in reports}
+    if names != TEST_REPORTS or len(reports) != len(TEST_REPORTS):
         fail(f"core test evidence is incomplete in {artifact}")
     for report in reports:
         root = ET.parse(report).getroot()
@@ -422,8 +437,9 @@ def verify(root, source_report, output):
         verify_trx(Path(root) / artifact)
         rid = "linux-x64" if host == "ubuntu-latest" else "win-x64"
         ordinary = one_result(root, artifact, None, "artifacts/verification/package-smoke/results.json")
-        # verify-packages.py runs each flavor consumer, then requires RUVB001 for an unsupported compiler.
-        ordinary_expected = {f"{flavor}-{check}" for flavor in packages[host] for check in ("managed", "unsupported-compiler")}
+        # verify-packages.py runs each flavor's consumer on both targets, then requires RUVB001 for an unsupported compiler.
+        ordinary_expected = {f"{flavor}-{check}" for flavor in packages[host]
+                             for check in (*(f"managed-{framework}" for framework in LIBRARY_FRAMEWORKS), "unsupported-compiler")}
         if (len(ordinary.get("checks", [])) != len(ordinary_expected) or
                 {item.get("name") for item in ordinary["checks"]} != ordinary_expected or
                 not all(item.get("passed") is True for item in ordinary["checks"])):
@@ -487,7 +503,7 @@ def require_new_release(repository, tag):
 
 
 def is_prerelease(version):
-    """A SemVer prerelease (9.1.0-runic.3) becomes a GitHub prerelease; a stable version (9.0.0) does not."""
+    """A SemVer prerelease (10.1.0-runic.3) becomes a GitHub prerelease; a stable version (10.0.0) does not."""
     return "-" in version.split("+", 1)[0]
 
 

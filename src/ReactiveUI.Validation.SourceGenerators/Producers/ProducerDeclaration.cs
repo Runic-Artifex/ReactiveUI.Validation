@@ -1,4 +1,4 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
@@ -23,7 +23,7 @@ internal sealed class ProducerDeclaration
         string declaration,
         string? interfaceName = null,
         string? baseType = null,
-        string profile = "ReactiveUI.SourceGenerators/4.2.0",
+        string profile = "ReactiveUI.SourceGenerators/7.2.0",
         Location? location = null)
     {
         Owner = owner;

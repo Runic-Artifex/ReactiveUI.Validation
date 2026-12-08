@@ -189,11 +189,13 @@ def packed_versions(feed, pins, source=None):
 
 
 def legacy_pins(pins):
-    """Keep the immutable Validation baseline on its released Runic.DynamicData pair."""
+    """Keep the immutable Validation baseline on its released Runic.DynamicData pair and ReactiveUI cohort."""
     result = {name: version for name, version in pins.items()
               if name not in {package.casefold() for package in DEPENDENCIES.DIGESTS}}
     for package in DEPENDENCIES.LEGACY_DIGESTS:
         result[package.casefold()] = DEPENDENCIES.LEGACY_VERSION
+    for package in ("ReactiveUI", "ReactiveUI.Reactive"):
+        result[package.casefold()] = DEPENDENCIES.LEGACY_REACTIVE_UI_VERSION
     return result
 
 

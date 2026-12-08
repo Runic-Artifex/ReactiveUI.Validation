@@ -3,7 +3,7 @@
 [![Build](https://github.com/reactiveui/ReactiveUI.Validation/actions/workflows/ci-build.yml/badge.svg)](https://github.com/reactiveui/ReactiveUI.Validation/actions/workflows/ci-build.yml)
 [![Cobertura](https://codecov.io/gh/reactiveui/ReactiveUI.Validation/branch/main/graph/badge.svg)](https://codecov.io/gh/reactiveui/ReactiveUI.Validation)
 [![Licencia](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Slack](https://img.shields.io/badge/chat-slack-blue.svg)](https://reactiveui.net/slack)
+[![Discussions](https://img.shields.io/badge/discussions-ask%20a%20question-8A2BE2?logo=github&logoColor=white)](https://github.com/reactiveui/ReactiveUI.Validation/discussions)
 [![Good First Issues](https://img.shields.io/badge/first--timers--only-friendly-blue.svg)](https://github.com/reactiveui/ReactiveUI.Validation/labels/good%20first%20issue)
 [![Stars](https://img.shields.io/github/stars/reactiveui/ReactiveUI.Validation.svg?style=social)](https://github.com/reactiveui/ReactiveUI.Validation/stargazers)
 
@@ -46,10 +46,10 @@ ReactiveUI.Validation fue desarrollado originalmente por [@jcmm33](https://githu
 
 | Plataforma | Targets |
 |------------|---------|
-| .NET | net8.0, net9.0, net10.0 |
-| .NET Framework | net462, net472, net481 |
-| Windows | net8.0-windows10.0.19041.0, net9.0-windows10.0.19041.0, net10.0-windows10.0.19041.0 |
-| Android (MAUI) | net9.0-android, net10.0-android |
+| .NET | net10.0, net11.0 |
+| .NET Framework | net47, net471, net472, net48, net481 |
+| Windows | net10.0-windows10.0.19041.0, net11.0-windows10.0.19041.0 |
+| Android (MAUI) | net10.0-android, net11.0-android |
 
 ## Paquetes NuGet
 

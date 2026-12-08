@@ -1,4 +1,4 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
@@ -522,8 +522,8 @@ public sealed class ProducerXamlCompilerTests
     {
         var options = new Dictionary<string, string>
         {
-            ["build_property.ReactiveUIValidationBindingProducerVersion"] = "9.1.0",
-            ["build_property.ReactiveUIValidationReactiveProducerVersion"] = "4.2.0",
+            ["build_property.ReactiveUIValidationBindingProducerVersion"] = "12.2.0",
+            ["build_property.ReactiveUIValidationReactiveProducerVersion"] = "7.2.0",
             ["build_property.ReactiveUIValidationAvaloniaProducerVersion"] = "12.1.3",
             ["build_property.ReactiveUIValidationMauiProducerVersion"] = "10.0.110",
         };

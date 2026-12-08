@@ -35,10 +35,11 @@ def metadata_fields(reactive):
     return {"authors": "ReactiveUI and Contributors, Runic Artifex",
             "title": f"Runic Artifex fork of ReactiveUI.Validation for {flavor}",
             "description": f"The Runic Artifex fork of ReactiveUI.Validation for .NET 10 and {flavor}.",
-            "copyright": "Copyright © 2019- 2026 ReactiveUI and Contributors"}
+            "copyright": "Copyright (c) ReactiveUI and Contributors"}
 
 
-def package(folder, package_id, marker, dynamic_data=None, dynamic_data_version=RELEASE.DYNAMIC_DATA_VERSION, version="9.0.0-runic.1", fields=None):
+def package(folder, package_id, marker, dynamic_data=None, dynamic_data_version=RELEASE.DYNAMIC_DATA_VERSION, version="10.0.0-runic.1", fields=None,
+            frameworks=RELEASE.LIBRARY_FRAMEWORKS, group_frameworks=RELEASE.LIBRARY_FRAMEWORKS, primitives_version=RELEASE.PRIMITIVES_VERSION):
     reactive = package_id.endswith(".Reactive")
     assembly = "ReactiveUI.Validation.Reactive" if reactive else "ReactiveUI.Validation"
     path = folder / f"{package_id}.{version}.nupkg"
@@ -46,10 +47,15 @@ def package(folder, package_id, marker, dynamic_data=None, dynamic_data_version=
     extra = "".join(f"<{name}>{value}</{name}>" for name, value in fields.items() if value is not None)
     reactive_ui = "ReactiveUI.Reactive" if reactive else "ReactiveUI"
     dynamic_data = dynamic_data or ("RunicArtifex.DynamicData.Reactive" if reactive else "RunicArtifex.DynamicData")
+    primitives = ("ReactiveUI.Primitives", "ReactiveUI.Primitives.Reactive") if reactive else ("ReactiveUI.Primitives",)
+    groups = "".join(f'<group targetFramework="{framework}"><dependency id="{reactive_ui}" version="{RELEASE.REACTIVE_UI_VERSION}" />'
+                     f'<dependency id="{dynamic_data}" version="{dynamic_data_version}" />'
+                     + "".join(f'<dependency id="{name}" version="{primitives_version}" />' for name in primitives)
+                     + '<dependency id="Splat" version="22.1.1" /></group>' for framework in group_frameworks)
     nuspec = f'''<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd"><metadata>
 <id>{package_id}</id><version>{version}</version>{extra}
 <license type="expression">MIT</license><repository type="git" url="https://github.com/Runic-Artifex/ReactiveUI.Validation" commit="{SOURCE}" />
-<dependencies><group targetFramework="net10.0"><dependency id="{reactive_ui}" version="26.0.1" /><dependency id="{dynamic_data}" version="{dynamic_data_version}" /></group></dependencies>
+<dependencies>{groups}</dependencies>
 </metadata></package>'''
     with RELEASE.zipfile.ZipFile(path, "w") as archive:
         archive.writestr(f"{package_id}.nuspec", nuspec)
@@ -59,8 +65,9 @@ def package(folder, package_id, marker, dynamic_data=None, dynamic_data_version=
         archive.writestr("analyzers/dotnet/roslyn5.0/cs/ReactiveUI.Validation.SourceGenerators.dll", marker)
         archive.writestr("analyzers/dotnet/roslyn5.9/cs/ReactiveUI.Validation.SourceGenerators.dll", marker)
         archive.writestr(f"buildTransitive/{package_id}.props", marker)
-        archive.writestr(f"lib/net10.0/{assembly}.dll", marker)
-        archive.writestr(f"lib/net10.0/{assembly}.xml", marker)
+        for framework in frameworks:
+            archive.writestr(f"lib/{framework}/{assembly}.dll", marker)
+            archive.writestr(f"lib/{framework}/{assembly}.xml", marker)
     return path
 
 
@@ -82,8 +89,8 @@ def make_evidence(target):
         folder.mkdir()
         pair = {package_id: package(folder, package_id, host.encode()) for package_id in RELEASE.PACKAGE_IDS}
         manifest(folder)
-        host_packages[host] = {"Primitives": {"id": RELEASE.PACKAGE_IDS[0], "version": "9.0.0-runic.1", "sha256": RELEASE.sha256(pair[RELEASE.PACKAGE_IDS[0]])},
-                               "Reactive": {"id": RELEASE.PACKAGE_IDS[1], "version": "9.0.0-runic.1", "sha256": RELEASE.sha256(pair[RELEASE.PACKAGE_IDS[1]])}}
+        host_packages[host] = {"Primitives": {"id": RELEASE.PACKAGE_IDS[0], "version": "10.0.0-runic.1", "sha256": RELEASE.sha256(pair[RELEASE.PACKAGE_IDS[0]])},
+                               "Reactive": {"id": RELEASE.PACKAGE_IDS[1], "version": "10.0.0-runic.1", "sha256": RELEASE.sha256(pair[RELEASE.PACKAGE_IDS[1]])}}
     for rid in ("linux-x64", "win-x64"):
         for prefix, mode, checks in (("native-validation", "native", {"candidate-Primitives-native", "candidate-Reactive-native", "baseline-Primitives-baseline", "baseline-Reactive-baseline"}), ("generated-validation", "all", all_generated)):
             folder = target / f"{prefix}-{rid}"
@@ -103,14 +110,14 @@ def make_evidence(target):
                            for case in ("OPAQUE_SELECTOR", "UNMARKED_INIT", "VALUE_VIEW")}
         (generated / "results.json").write_text(json.dumps(report(host_packages[host], rid, "managed", managed_checks)))
         smoke = report(host_packages[host], rid, "smoke", {f"{flavor}-{check}" for flavor in ("Primitives", "Reactive")
-                                                           for check in ("managed", "unsupported-compiler")}, True)
+                                                           for check in ("managed-net10.0", "managed-net11.0", "unsupported-compiler")}, True)
         smoke.pop("rid")
         smoke.pop("mode")
         (ordinary / "results.json").write_text(json.dumps(smoke))
         trx = folder / "src/TestResults"
         trx.mkdir(parents=True)
-        for name in ("ReactiveUI.Validation.Tests", "ReactiveUI.Validation.Reactive.Tests", "ReactiveUI.Validation.SourceGenerators.Tests"):
-            (trx / f"{name}_net10.0_x64.trx").write_text('<TestRun><ResultSummary outcome="Completed"><Counters total="1" passed="1" failed="0" error="0" aborted="0" timeout="0" notExecuted="0" /></ResultSummary></TestRun>')
+        for name, framework in RELEASE.TEST_REPORTS:
+            (trx / f"{name}_{framework}_x64.trx").write_text('<TestRun><ResultSummary outcome="Completed"><Counters total="1" passed="1" failed="0" error="0" aborted="0" timeout="0" notExecuted="0" /></ResultSummary></TestRun>')
     source_report = target / "source.json"
     source_report.write_text(json.dumps({"source": SOURCE}))
     return source_report
@@ -124,7 +131,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             output = target / "verified.json"
             with mock.patch.dict(os.environ, {"GITHUB_SHA": SOURCE}):
                 RELEASE.verify(target, source_report, output)
-            self.assertEqual(json.loads(output.read_text())["version"], "9.0.0-runic.1")
+            self.assertEqual(json.loads(output.read_text())["version"], "10.0.0-runic.1")
             generated = target / "validation-ubuntu-latest/artifacts/verification/generated-gates/results.json"
             value = json.loads(generated.read_text())
             value["source"] = "0" * 40
@@ -150,7 +157,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
 
     def test_ordinary_package_report_requires_managed_and_unsupported_compiler_checks(self):
         for mutate in (lambda value: value.update(checks=[item for item in value["checks"] if item["name"] != "Reactive-unsupported-compiler"]),
-                       lambda value: value.update(checks=[item for item in value["checks"] if item["name"] != "Primitives-managed"]),
+                       lambda value: value.update(checks=[item for item in value["checks"] if item["name"] != "Primitives-managed-net10.0"]),
+                       lambda value: value.update(checks=[item for item in value["checks"] if item["name"] != "Reactive-managed-net11.0"]),
                        lambda value: value["checks"].append({"name": "Primitives-extra", "passed": True}),
                        lambda value: next(item for item in value["checks"] if item["name"] == "Primitives-unsupported-compiler").update(passed=False)):
             with tempfile.TemporaryDirectory() as temporary:
@@ -173,8 +181,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
             for dynamic_data, version, message in (
                     ("Runic.DynamicData", "10.0.0-runic.118", "does not pin RunicArtifex.DynamicData"),
                     ("RunicArtifex.DynamicData", "10.0.0-runic.30", "does not pin RunicArtifex.DynamicData"),
-                    ("RunicArtifex.DynamicData", "10.0.0-runic.118", "does not pin RunicArtifex.DynamicData at 10.0.0"),
-                    ("RunicArtifex.DynamicData.Reactive", "10.0.0-runic.118", "does not pin RunicArtifex.DynamicData.Reactive at 10.0.0"),
+                    ("RunicArtifex.DynamicData", "10.0.0", "does not pin RunicArtifex.DynamicData at 11.0.0"),
+                    ("RunicArtifex.DynamicData.Reactive", "10.0.1", "does not pin RunicArtifex.DynamicData.Reactive at 11.0.0"),
                     ("Runic.DynamicData.Reactive", "10.0.0-runic.30", "does not pin RunicArtifex.DynamicData.Reactive")):
                 package_id = reactive_id if dynamic_data.endswith(".Reactive") else RELEASE.PACKAGE_IDS[0]
                 with self.subTest(dynamic_data=dynamic_data, version=version), tempfile.TemporaryDirectory() as other:
@@ -182,18 +190,31 @@ class ReleaseEvidenceTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, message):
                         RELEASE.verify_package(path, package_id, SOURCE)
 
-    def test_package_version_is_stable_or_a_runic_prerelease_of_major_9(self):
-        for version in ("9.0.0", "9.0.0-runic.9", "9.1.0-runic.1", "9.0.1"):
+    def test_package_version_is_stable_or_a_runic_prerelease_of_major_10(self):
+        for version in ("10.0.0", "10.0.0-runic.9", "10.1.0-runic.1", "10.0.1"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as temporary:
                 package_id = RELEASE.PACKAGE_IDS[0]
                 self.assertEqual(RELEASE.verify_package(package(Path(temporary), package_id, b"v", version=version), package_id, SOURCE)[0], version)
-        for version in ("10.0.0", "8.1.0", "9.0.0-beta.1", "9.0.0-runic.1.gabc", "9.0", "9.0.0+build"):
+        # 9.x is the ReactiveUI 26 line: a 9.1.0-runic.N built on the ReactiveUI 28 cohort is refused.
+        for version in ("9.0.1", "9.1.0-runic.1", "11.0.0", "10.0.0-beta.1", "10.0.0-runic.1.gabc", "10.0", "10.0.0+build"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as temporary:
                 package_id = RELEASE.PACKAGE_IDS[0]
                 with self.assertRaisesRegex(ValueError, "expected branded version identity"):
                     RELEASE.verify_package(package(Path(temporary), package_id, b"v", version=version), package_id, SOURCE)
-        self.assertTrue(RELEASE.is_prerelease("9.1.0-runic.1"))
-        self.assertFalse(RELEASE.is_prerelease("9.0.0"))
+        self.assertTrue(RELEASE.is_prerelease("10.1.0-runic.1"))
+        self.assertFalse(RELEASE.is_prerelease("10.0.0"))
+
+    def test_package_ships_and_declares_both_targets_with_the_primitives_floor(self):
+        for package_id in RELEASE.PACKAGE_IDS:
+            for options, message in (({"frameworks": ("net10.0",)}, "missing or repeats required package content"),
+                                     ({"frameworks": ("net10.0", "net11.0", "net9.0")}, "exactly the net10.0 and net11.0 assemblies"),
+                                     ({"group_frameworks": ("net10.0",)}, "incorrect dependency target"),
+                                     ({"group_frameworks": ("net10.0", "net11.0", "net11.0")}, "incorrect dependency target"),
+                                     ({"primitives_version": "10.4.0"}, "does not pin ReactiveUI.Primitives at 10.4.1")):
+                with self.subTest(package_id=package_id, options=options), tempfile.TemporaryDirectory() as temporary:
+                    path = package(Path(temporary), package_id, b"targets", **options)
+                    with self.assertRaisesRegex(ValueError, message):
+                        RELEASE.verify_package(path, package_id, SOURCE)
 
     def test_package_names_the_fork_and_keeps_upstream_attribution(self):
         upstream = {"authors": "ReactiveUI and Contributors", "owners": "xanaisbettsx;ghuntley",
@@ -203,6 +224,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
             for fields, message in (({"authors": upstream["authors"]}, "authors must be"),
                                     ({"owners": upstream["owners"]}, "must not declare <owners>"),
                                     ({"copyright": "Copyright (c) Runic Artifex"}, "copyright"),
+                                    ({"copyright": "Copyright © 2019-2026 ReactiveUI and Contributors"}, "copyright"),
+                                    ({"copyright": None}, "copyright"),
                                     ({"title": None}, "<title> must start"),
                                     ({"title": "ReactiveUI.Validation"}, "<title> must start"),
                                     ({"description": upstream["description"]}, "<description> must start"),
@@ -220,7 +243,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exactly the branded Validation package pair"):
                 RELEASE.package_pair(folder)
             with self.assertRaisesRegex(ValueError, "not a branded release package ID"):
-                RELEASE.verify_package(next(folder.glob("Runic.ReactiveUI.Validation.9*.nupkg")), RELEASE.LEGACY_PACKAGE_IDS[0], SOURCE)
+                RELEASE.verify_package(next(folder.glob("Runic.ReactiveUI.Validation.10*.nupkg")), RELEASE.LEGACY_PACKAGE_IDS[0], SOURCE)
 
     def test_latest_eligible_run_must_succeed(self):
         base = {"head_sha": SOURCE, "head_repository": {"full_name": "Runic-Artifex/ReactiveUI.Validation"},
@@ -251,7 +274,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_manifest_corruption_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
-            package = folder / f"{RELEASE.PACKAGE_IDS[0]}.9.0.0-runic.1.nupkg"
+            package = folder / f"{RELEASE.PACKAGE_IDS[0]}.10.0.0-runic.1.nupkg"
             package.write_bytes(b"wrong")
             (folder / "package-manifest.json").write_text(json.dumps({"source": SOURCE, "packages": [{"filename": package.name, "sha256": "0" * 64, "size": 5}]}))
             with self.assertRaises(ValueError):
@@ -273,17 +296,17 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_wrong_draft_tag_is_rejected_before_upload_or_publish(self):
         with self.assertRaisesRegex(ValueError, "expected draft"):
             RELEASE.require_draft({"id": 7, "tag_name": "vwrong", "draft": True, "prerelease": True,
-                                   "target_commitish": SOURCE}, "v9.0.0-runic.1", SOURCE)
+                                   "target_commitish": SOURCE}, "v10.0.0-runic.1", SOURCE)
 
     def test_draft_prerelease_flag_must_match_the_version(self):
-        for tag, prerelease in (("v9.0.0-runic.1", True), ("v9.0.0", False)):
+        for tag, prerelease in (("v10.0.0-runic.1", True), ("v10.0.0", False)):
             draft = {"id": 7, "tag_name": tag, "draft": True, "target_commitish": SOURCE}
             RELEASE.require_draft({**draft, "prerelease": prerelease}, tag, SOURCE)
             with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "expected draft"):
                 RELEASE.require_draft({**draft, "prerelease": not prerelease}, tag, SOURCE)
 
     def test_mocked_publication_downloads_exact_draft_bytes_before_tag_and_publish(self):
-        for version, prerelease in (("9.0.0-runic.1", True), ("9.0.0", False)):
+        for version, prerelease in (("10.0.0-runic.1", True), ("10.0.0", False)):
             with self.subTest(version=version):
                 self.mocked_publication(version, prerelease)
 
@@ -333,7 +356,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             folder = Path(temporary)
             for package_id in RELEASE.PACKAGE_IDS:
                 package(folder, package_id, b"checked")
-            for releases, error in (("[[]]", None), ('[[{"tag_name": "v9.0.0-runic.1"}]]', "already exists")):
+            for releases, error in (("[[]]", None), ('[[{"tag_name": "v10.0.0-runic.1"}]]', "already exists")):
                 calls = []
                 def fake_api(endpoint, *args):
                     calls.append((endpoint, args))
@@ -371,16 +394,17 @@ class ReleaseEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary) / "src/TestResults"
             folder.mkdir(parents=True)
-            for name in ("ReactiveUI.Validation.Tests", "ReactiveUI.Validation.Reactive.Tests", "ReactiveUI.Validation.SourceGenerators.Tests"):
-                failed = "1" if name == "ReactiveUI.Validation.Tests" else "0"
-                (folder / f"{name}_net10.0_x64.trx").write_text(f'<TestRun><ResultSummary outcome="Completed"><Counters total="1" passed="0" failed="{failed}" error="0" aborted="0" timeout="0" notExecuted="0" /></ResultSummary></TestRun>')
+            for name, framework in RELEASE.TEST_REPORTS:
+                failed = "1" if (name, framework) == ("ReactiveUI.Validation.Tests", "net11.0") else "0"
+                (folder / f"{name}_{framework}_x64.trx").write_text(f'<TestRun><ResultSummary outcome="Completed"><Counters total="1" passed="0" failed="{failed}" error="0" aborted="0" timeout="0" notExecuted="0" /></ResultSummary></TestRun>')
             with self.assertRaisesRegex(ValueError, "non-passing"):
                 RELEASE.verify_trx(Path(temporary))
 
 
 # Dependencies the fixture packages declare; the mock lists them so restore would succeed.
-DEPENDENCIES = {"reactiveui": ["26.0.1"], "reactiveui.reactive": ["26.0.1"],
-                "runicartifex.dynamicdata": ["10.0.0"], "runicartifex.dynamicdata.reactive": ["10.0.0"]}
+DEPENDENCIES = {"reactiveui": ["28.1.0"], "reactiveui.reactive": ["28.1.0"],
+                "runicartifex.dynamicdata": ["11.0.0"], "runicartifex.dynamicdata.reactive": ["11.0.0"],
+                "reactiveui.primitives": ["10.4.1"], "reactiveui.primitives.reactive": ["10.4.1"], "splat": ["22.1.1"]}
 CREDENTIAL_HEADERS = ("authorization", "x-nuget-apikey")
 MOCK_DOTNET = r"""
 import os, sys, xml.etree.ElementTree as ET, zipfile
@@ -484,7 +508,7 @@ class NuGetPublishingTests(unittest.TestCase):
         source = self.pair[package_id]
         directory = self.case / "packages" / package_id.lower()
         directory.mkdir(parents=True, exist_ok=True)
-        with RELEASE.zipfile.ZipFile(source) as archive, RELEASE.zipfile.ZipFile(directory / "9.0.0-runic.1.nupkg", "w") as published:
+        with RELEASE.zipfile.ZipFile(source) as archive, RELEASE.zipfile.ZipFile(directory / "10.0.0-runic.1.nupkg", "w") as published:
             for item in archive.infolist():
                 published.writestr(item, (contents or {}).get(item.filename, archive.read(item)))
             published.writestr(".signature.p7s", b"repository signature")
@@ -525,7 +549,7 @@ class NuGetPublishingTests(unittest.TestCase):
 
     def test_a_different_published_version_fails(self):
         self.publish_on_mock(RELEASE.PACKAGE_IDS[1], {"lib/net10.0/ReactiveUI.Validation.Reactive.dll": b"other build"})
-        with self.assertRaisesRegex(ValueError, r"already has RunicArtifex\.ReactiveUI\.Validation\.Reactive 9\.0\.0-runic\.1 with different contents \(lib/net10\.0/ReactiveUI\.Validation\.Reactive\.dll\)"):
+        with self.assertRaisesRegex(ValueError, r"already has RunicArtifex\.ReactiveUI\.Validation\.Reactive 10\.0\.0-runic\.1 with different contents \(lib/net10\.0/ReactiveUI\.Validation\.Reactive\.dll\)"):
             self.push()
         self.assertEqual(self.pushes(), [])
 
@@ -556,17 +580,17 @@ class NuGetPublishingTests(unittest.TestCase):
 
     def test_a_dependency_missing_from_nuget_org_fails(self):
         with mock.patch.dict(DEPENDENCIES, {"runicartifex.dynamicdata": ["10.0.0-runic.118"]}):
-            with self.assertRaisesRegex(ValueError, "depends on RunicArtifex.DynamicData 10.0.0, which nuget.org does not list"):
+            with self.assertRaisesRegex(ValueError, "depends on RunicArtifex.DynamicData 11.0.0, which nuget.org does not list"):
                 RELEASE.nuget_plan(self.packages)
 
     def test_a_partial_push_is_completed_by_a_retry(self):
         with mock.patch.dict(os.environ, {"MOCK_DOTNET_FAIL": RELEASE.PACKAGE_IDS[1]}):
-            with self.assertRaisesRegex(RuntimeError, "dotnet nuget push failed for RunicArtifex.ReactiveUI.Validation.Reactive.9.0.0-runic.1.nupkg"):
+            with self.assertRaisesRegex(RuntimeError, "dotnet nuget push failed for RunicArtifex.ReactiveUI.Validation.Reactive.10.0.0-runic.1.nupkg"):
                 self.push()
-        self.assertEqual(self.pushes(), [f"{RELEASE.PACKAGE_IDS[0]} 9.0.0-runic.1"])
+        self.assertEqual(self.pushes(), [f"{RELEASE.PACKAGE_IDS[0]} 10.0.0-runic.1"])
         # The retry compares the signed nuget.org copy entry by entry and pushes only the rest.
         self.push()
-        self.assertEqual(self.pushes(), [f"{package_id} 9.0.0-runic.1" for package_id in RELEASE.PACKAGE_IDS])
+        self.assertEqual(self.pushes(), [f"{package_id} 10.0.0-runic.1" for package_id in RELEASE.PACKAGE_IDS])
         self.assertEqual(RELEASE.nuget_plan(self.packages), [])
 
     def test_push_requires_actions_and_the_login_key(self):
@@ -587,18 +611,18 @@ class NuGetPublishingTests(unittest.TestCase):
             waits.append(seconds)
             self.publish_on_mock(RELEASE.PACKAGE_IDS[1])
         with mock.patch.object(RELEASE.time, "sleep", side_effect=publish_reactive):
-            RELEASE.wait_indexed("9.0.0-runic.1", 60, 5)
+            RELEASE.wait_indexed("10.0.0-runic.1", 60, 5)
         self.assertEqual(waits, [5])
         clock = [0.0]
         def advance(seconds):
             clock[0] += seconds
-        with self.assertRaisesRegex(ValueError, "still does not list RunicArtifex.ReactiveUI.Validation 9.0.0-runic.2"), \
+        with self.assertRaisesRegex(ValueError, "still does not list RunicArtifex.ReactiveUI.Validation 10.0.0-runic.2"), \
              mock.patch.object(RELEASE.time, "monotonic", side_effect=lambda: clock[0]), \
              mock.patch.object(RELEASE.time, "sleep", side_effect=advance):
-            RELEASE.wait_indexed("9.0.0-runic.2", 10, 5)
+            RELEASE.wait_indexed("10.0.0-runic.2", 10, 5)
         self.assertEqual(clock[0], 10)
         with self.assertRaisesRegex(ValueError, "invalid package version"):
-            RELEASE.wait_indexed("9.0.0-runic.2.gabc", 10, 5)
+            RELEASE.wait_indexed("10.0.0-runic.2.gabc", 10, 5)
 
 
 class WorkflowTests(unittest.TestCase):
