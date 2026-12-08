@@ -229,8 +229,8 @@ release sets the exact version (`9.0.0`) for the one release commit, and the nex
 commit moves `main` to the next prerelease line (`9.1-runic.{height}` after
 `9.0.0`), so later pushes never produce the released version again. `9.0.0` was
 the first stable release and `9.0.1` a fix release made the same way (exact
-version for one commit, then back to `9.1-runic.{height}`); `main` now produces `9.1.0-runic.N`.
-The ReactiveUI 28 and `net10.0;net11.0` line is the next major: its release PR sets
+version for one commit, then back to `9.1-runic.{height}`).
+`10.0.0` is the ReactiveUI 28 and `net10.0;net11.0` major: its release commit sets
 `10.0.0` exactly, as the DynamicData fork did for `11.0.0`, and `main` then returns to
 `10.1-runic.{height}`. Since the 2026-12 sync the release guard accepts only major 10,
 so a `9.1.0-runic.N` built on the new cohort cannot be published. Releases are tagged `v<version>`; the older
