@@ -110,7 +110,7 @@ namespace RuleCapabilityCases.DeclaredNotifier
             model.Set(9);
             var valid = rule.IsValid && context.GetIsValid();
             rule.Dispose(); model.Set(0);
-            return valid && model.Listeners == 0 && !context.Validations.Items.Any();
+            return valid && model.Listeners == 0 && context.Validations.Count == 0;
         }
     }
     public sealed class Token(Action cleanup) : IDisposable
@@ -211,7 +211,7 @@ namespace RuleCapabilityCases.CheckedFailure
                 return false;
             }
             catch (OverflowException) { }
-            if (model.ListenerCount != 0 || model.ValidationContext.Validations.Items.Any()) return false;
+            if (model.ListenerCount != 0 || model.ValidationContext.Validations.Count != 0) return false;
             model.Count = 9;
             using var rule = model.ValidationRule(x => checked((byte)x.Count), value => value > 5, "byte");
             return rule.IsValid && model.ListenerCount == 1 && model.ValidationContext.GetIsValid();
@@ -272,7 +272,7 @@ namespace RuleCapabilityCases.TypedContext
             model.Set(1);
             if (!one.IsValid || !two.IsValid || !context.GetIsValid()) return false;
             one.Dispose(); two.Dispose();
-            return !context.Validations.Items.Any();
+            return context.Validations.Count == 0;
         }
     }
 }
@@ -320,7 +320,7 @@ namespace RuleCapabilityCases.DynamicIndex
             }
             catch (ArgumentOutOfRangeException) { }
             return rule.IsValid && model.ValidationContext.GetIsValid() && previous.Listeners == 0
-                && bounds.Listeners == 0 && bounds.Values!.Listeners == 0 && !bounds.ValidationContext.Validations.Items.Any();
+                && bounds.Listeners == 0 && bounds.Values!.Listeners == 0 && bounds.ValidationContext.Validations.Count == 0;
         }
     }
     public sealed class TrackingCollection : ObservableCollection<int>, INotifyCollectionChanged
@@ -692,7 +692,7 @@ namespace RuleCapabilityCases.ComputedInline
             rule.Dispose();
             model.Count = 100;
             model.Invalidate(nameof(Count));
-            return !model.ValidationContext.Validations.Items.Any() && CountValue.Conversions == 3;
+            return model.ValidationContext.Validations.Count == 0 && CountValue.Conversions == 3;
         }
     }
     public readonly struct CountValue(int value) : IEquatable<CountValue>
@@ -740,7 +740,7 @@ namespace RuleCapabilityCases.ComputedStored
             rule.Dispose();
             model.Count = 100;
             model.Invalidate(nameof(Count));
-            return !model.ValidationContext.Validations.Items.Any() && CountValue.Conversions == 3;
+            return model.ValidationContext.Validations.Count == 0 && CountValue.Conversions == 3;
         }
     }
     public readonly struct CountValue(int value) : IEquatable<CountValue>
@@ -807,7 +807,7 @@ namespace RuleCapabilityCases.PredicateContexts
             Require(!two.IsValid && seen is null && two.Message.ToSingleLine() == "missing", "disappearing parent delivers default");
             Require(model.ContextReads == 2 && replacement.Validations.Items.Count == 0, "context selection stays captured");
             one.Dispose(); two.Dispose(); three.Dispose(); four.Dispose();
-            Require(!original.Validations.Items.Any() && !selected.Validations.Items.Any(), "helpers remove from original contexts");
+            Require(original.Validations.Count == 0 && selected.Validations.Count == 0, "helpers remove from original contexts");
             return CheckExpressionPredicates();
         }
         private static bool CheckExpressionPredicates()
@@ -828,11 +828,11 @@ namespace RuleCapabilityCases.PredicateContexts
             model.CurrentContext = replacement;
             model.Name = "ok"; model.Child = new Model(replacement) { Name = "ok" };
             Require(one.IsValid && two.IsValid && three.IsValid && four.IsValid, "expression current values");
-            Require(original.GetIsValid() && selected.GetIsValid() && !replacement.Validations.Items.Any(), "expression captured contexts");
+            Require(original.GetIsValid() && selected.GetIsValid() && replacement.Validations.Count == 0, "expression captured contexts");
             model.Child = null;
             Require(!two.IsValid && !four.IsValid && two.Message.ToSingleLine() == "expression:", "expression missing parent invalidation");
             one.Dispose(); two.Dispose(); three.Dispose(); four.Dispose();
-            Require(model.ContextReads == 2 && !original.Validations.Items.Any() && !selected.Validations.Items.Any(), "expression disposal removes original registrations");
+            Require(model.ContextReads == 2 && original.Validations.Count == 0 && selected.Validations.Count == 0, "expression disposal removes original registrations");
             return true;
         }
         private static void Require(bool condition, string message)
@@ -914,7 +914,7 @@ namespace RuleCapabilityCases.CustomAnd
             catch (InvalidOperationException actual)
             {
                 return ReferenceEquals(actual, error) && Flag.Combines == 0 && model.Listeners == 0
-                    && left.Listeners == 0 && right.Listeners == 0 && !context.Validations.Items.Any();
+                    && left.Listeners == 0 && right.Listeners == 0 && context.Validations.Count == 0;
             }
         }
     }
@@ -992,7 +992,7 @@ namespace RuleCapabilityCases.CustomOr
             catch (InvalidOperationException actual)
             {
                 return ReferenceEquals(actual, error) && Flag.Combines == 0 && model.Listeners == 0
-                    && left.Listeners == 0 && right.Listeners == 0 && !context.Validations.Items.Any();
+                    && left.Listeners == 0 && right.Listeners == 0 && context.Validations.Count == 0;
             }
         }
     }
@@ -1028,7 +1028,7 @@ namespace RuleCapabilityCases.StaticObject
             }
             catch (InvalidCastException)
             {
-                return model.Listeners == 0 && !context.Validations.Items.Any();
+                return model.Listeners == 0 && context.Validations.Count == 0;
             }
         }
     }
@@ -1082,7 +1082,7 @@ namespace RuleCapabilityCases.StableProvenance
             if (otherProperty.IsValid || otherFactory.IsValid) return false;
             otherProperty.Dispose(); otherFactory.Dispose(); nameProperty.Dispose(); nameFactory.Dispose();
             nameStored.Dispose(); nameLocal.Dispose();
-            return model.Listeners == 0 && !context.Validations.Items.Any();
+            return model.Listeners == 0 && context.Validations.Count == 0;
         }
     }
 }
@@ -1171,12 +1171,12 @@ namespace RuleCapabilityCases.RuntimeProvenance
             model.SetName("changed"); if (!rule.IsValid) return false;
             model.SetOther("changed"); if (rule.IsValid || context.GetIsValid()) return false;
             rule.Dispose(); registration.Dispose();
-            if (model.Listeners != 0 || context.Validations.Items.Any()) return false;
+            if (model.Listeners != 0 || context.Validations.Count != 0) return false;
             try { using var missing = Attach(model,selected); return false; }
             catch (InvalidOperationException error)
             {
                 return error.Message.StartsWith("No typed validation capability is registered",StringComparison.Ordinal)
-                    && model.Listeners == 0 && !context.Validations.Items.Any();
+                    && model.Listeners == 0 && context.Validations.Count == 0;
             }
         }
         [ValidationRuntimeDispatch]
@@ -1377,7 +1377,7 @@ namespace RuleCapabilityCases.GenericProvenance
             if (!lifted.IsValid || !context.GetIsValid() || Count.Additions != 1 || Count.Conversions != 1) return false;
             model.SetNumber(null); if (lifted.IsValid || Count.Additions != 1 || Count.Conversions != 1) return false;
             stored.Dispose(); factory.Dispose(); nested.Dispose(); boxed.Dispose(); nullable.Dispose(); indexed.Dispose(); lifted.Dispose();
-            return model.Listeners == 0 && !context.Validations.Items.Any();
+            return model.Listeners == 0 && context.Validations.Count == 0;
         }
         private static bool LiftedConstructionNeedsDynamicCode()
         {
@@ -1390,7 +1390,7 @@ namespace RuleCapabilityCases.GenericProvenance
             using var rule = model.ValidationRule(NullableSelectors<string?>.Value,value => value == "ok","nullable text");
             if (rule.IsValid) return false; model.SetValue("ok"); if (!rule.IsValid) return false;
             model.SetValue(null); if (rule.IsValid) return false; rule.Dispose();
-            return model.Listeners == 0 && !context.Validations.Items.Any();
+            return model.Listeners == 0 && context.Validations.Count == 0;
         }
         private static bool CheckConstraint()
         {
@@ -1398,7 +1398,7 @@ namespace RuleCapabilityCases.GenericProvenance
             using var rule = model.ValidationRule(ConstraintSelectors.Value<Hidden>(),value => value == 7,"constraint");
             if (rule.IsValid) return false; model.SetValue(7); if (!rule.IsValid) return false;
             model.SetValue(8); if (rule.IsValid) return false; rule.Dispose();
-            return model.Listeners == 0 && !context.Validations.Items.Any();
+            return model.Listeners == 0 && context.Validations.Count == 0;
         }
         private static bool CheckOperators()
         {
@@ -1415,7 +1415,7 @@ namespace RuleCapabilityCases.GenericProvenance
             try { model.SetValue(new DerivedAmount(256)); return false; }
             catch (OverflowException) { }
             sum.Dispose(); negate.Dispose(); converted.Dispose(); narrow.Dispose();
-            return DerivedAmount.WrongOperations == 0 && model.Listeners == 0 && !context.Validations.Items.Any();
+            return DerivedAmount.WrongOperations == 0 && model.Listeners == 0 && context.Validations.Count == 0;
         }
         private static bool CheckIdentity()
         {
@@ -1426,7 +1426,7 @@ namespace RuleCapabilityCases.GenericProvenance
             if (same.IsValid || !name.IsValid || model.Left != model.Right) return false;
             model.SetRight(model.Left); if (!same.IsValid || !name.IsValid) return false;
             same.Dispose(); name.Dispose();
-            return model.Listeners == 0 && !context.Validations.Items.Any();
+            return model.Listeners == 0 && context.Validations.Count == 0;
         }
     }
 }
@@ -1462,7 +1462,7 @@ namespace RuleCapabilityCases.ProtectedTarget
             binding.Dispose(); values.Next("after disposal");
             if (model.Message != "written" || !rule.IsValid || values.Listeners != 0) return false;
             rule.Dispose();
-            return model.Listeners == 0 && !context.Validations.Items.Any();
+            return model.Listeners == 0 && context.Validations.Count == 0;
         }
         private sealed class Values : IObservable<string>
         {
@@ -1549,7 +1549,7 @@ namespace RuleCapabilityCases.IndexedBoundary
                 || model.Order != "FSFFF" || model.GetterCalls != 8) return false;
             defaults.Dispose(); named.Dispose(); spread.Dispose(); typed.Dispose(); registration.Dispose();
             var before = model.GetterCalls; model.SetKey(4);
-            return model.Listeners == 0 && model.GetterCalls == before && !context.Validations.Items.Any() && CheckExpressionParams();
+            return model.Listeners == 0 && model.GetterCalls == before && context.Validations.Count == 0 && CheckExpressionParams();
         }
         private static bool CheckExpressionParams()
         {
@@ -1561,7 +1561,7 @@ namespace RuleCapabilityCases.IndexedBoundary
             model.Order = ""; model.SetKey(3);
             if (rule.IsValid || model.Order != "F" || model.GetterCalls != 2 || context.GetIsValid()) return false;
             rule.Dispose(); model.SetKey(4);
-            return model.Listeners == 0 && model.GetterCalls == 2 && !context.Validations.Items.Any();
+            return model.Listeners == 0 && model.GetterCalls == 2 && context.Validations.Count == 0;
         }
         [ValidationRuntimeDispatch]
         private static ValidationHelper Attach(Model model,Expression<Func<Model,string?>> selected) =>
