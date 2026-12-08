@@ -122,7 +122,8 @@ def verify_metadata(metadata, reactive, pins):
     if actual_id != package_id:
         raise ValueError(f"Expected package ID {package_id}, got {actual_id}")
     copyright_ = (metadata.findtext("n:metadata/n:copyright", namespaces=NS) or "").strip()
-    if copyright_ != COPYRIGHT:
+    # The immutable legacy baseline keeps the notice it was released with.
+    if family == DYNAMIC_DATA_FAMILIES[0] and copyright_ != COPYRIGHT:
         raise ValueError(f'{package_id} copyright must be "{COPYRIGHT}", got "{copyright_}"')
     version = metadata.findtext("n:metadata/n:version", namespaces=NS)
     # NBGV: a stable version on main (9.0.0), -runic.N on a prerelease line, a commit suffix elsewhere.

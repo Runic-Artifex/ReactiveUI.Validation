@@ -181,6 +181,19 @@ class PackageCohortTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "copyright must be"):
                     VERIFY.verify_metadata(metadata, False, PINS)
 
+    def test_legacy_baseline_keeps_its_released_notice_and_single_target(self):
+        legacy_pins = {name: version for name, version in PINS.items() if not name.startswith("runicartifex.dynamicdata")}
+        legacy_pins.update({"runic.dynamicdata": "10.0.0-runic.5", "runic.dynamicdata.reactive": "10.0.0-runic.5",
+                            "reactiveui": "26.0.1", "reactiveui.reactive": "26.0.1"})
+        metadata = ET.fromstring('''<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+          <metadata><id>Runic.ReactiveUI.Validation</id><version>8.1.0-runic.0.790.17</version>
+            <copyright>Copyright © 2019- 2026 ReactiveUI and Contributors</copyright>
+            <dependencies><group targetFramework="net10.0">
+              <dependency id="ReactiveUI" version="26.0.1" /><dependency id="Runic.DynamicData" version="10.0.0-runic.5" />
+            </group></dependencies>
+          </metadata></package>''')
+        self.assertEqual(VERIFY.verify_metadata(metadata, False, legacy_pins), "8.1.0-runic.0.790.17")
+
     def test_validation_and_dynamic_data_families_are_paired(self):
         self.assertEqual(VERIFY.flavor_ids(False), ("RunicArtifex.ReactiveUI.Validation", "RunicArtifex.DynamicData", "ReactiveUI"))
         self.assertEqual(VERIFY.flavor_ids(True, "Runic.DynamicData"),
