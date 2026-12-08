@@ -1,6 +1,5 @@
 [assembly: ReactiveUI.Validation.Reactive.Capabilities.ValidationRuntimeDispatch]
 [assembly: System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ReactiveUI.Validation.AndroidX.Reactive")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ReactiveUI.Validation.Reactive.Tests")]
 [assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Diagnostics.CodeAnalysis.RequiresDynamicCodeAttribute))]
 [assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]

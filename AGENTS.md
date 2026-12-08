@@ -32,7 +32,7 @@ task-owned disposable outputs; keep shared caches.
 
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+This file guides coding agents working in this repository.
 
 ## Build & Test Commands
 

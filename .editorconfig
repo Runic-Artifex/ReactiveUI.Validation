@@ -190,7 +190,7 @@ dotnet_diagnostic.CA1000.severity = none # Do not declare static members on gene
 dotnet_diagnostic.CA1001.severity = error # Types that own disposable fields should be disposable
 dotnet_diagnostic.CA1002.severity = none # Do not expose generic lists — we deliberately expose List<T>; interface-based collections are an older convention we don't follow
 dotnet_diagnostic.CA1003.severity = error # Use generic event handler instances
-dotnet_diagnostic.CA1005.severity = error # Avoid excessive parameters on generic types
+dotnet_diagnostic.CA1005.severity = none # Avoid excessive parameters on generic types - stateful maps, multi-value handles and self-typed aggregators need the extra type parameters; collapsing them costs tuples or boxing
 dotnet_diagnostic.CA1008.severity = error # Enums should have zero value
 dotnet_diagnostic.CA1010.severity = none # Collections should implement generic interface — we deliberately expose concrete collection types; interface-based collections are an older convention we don't follow
 dotnet_diagnostic.CA1012.severity = error # Abstract types should not have public constructors
@@ -213,7 +213,7 @@ dotnet_diagnostic.CA1040.severity = error # Avoid empty interfaces
 dotnet_diagnostic.CA1041.severity = error # Provide ObsoleteAttribute message
 dotnet_diagnostic.CA1043.severity = error # Use integral or string argument for indexers
 dotnet_diagnostic.CA1044.severity = error # Properties should not be write only
-dotnet_diagnostic.CA1045.severity = error # Do not pass types by reference
+dotnet_diagnostic.CA1045.severity = none # Do not pass types by reference - passing mutable structs by ref is the zero-allocation idiom for delivery gates and sink helpers
 dotnet_diagnostic.CA1046.severity = error # Do not overload operator equals on reference types
 dotnet_diagnostic.CA1047.severity = error # Do not declare protected member in sealed type
 dotnet_diagnostic.CA1048.severity = error # Do not declare virtual members in sealed types
@@ -289,6 +289,7 @@ dotnet_diagnostic.CA1819.severity = none # Properties should not return arrays �
 dotnet_diagnostic.CA1820.severity = error # Test for empty strings using string length
 dotnet_diagnostic.CA1821.severity = error # Remove empty finalizers
 dotnet_diagnostic.CA1822.severity = error # Mark members as static
+dotnet_code_quality.CA1822.api_surface = private, internal # Mark members as static applies to private and internal members only; making a public member static breaks callers
 dotnet_diagnostic.CA1823.severity = error # Avoid unused private fields
 dotnet_diagnostic.CA1824.severity = error # Mark assemblies with NeutralResourcesLanguageAttribute
 dotnet_diagnostic.CA1825.severity = error # Avoid zero-length array allocations
@@ -842,7 +843,7 @@ dotnet_diagnostic.IDE3000.severity = none # Disabled per project convention — 
 ###################
 # StyleSharp Analyzers (SST)
 ###################
-file_header_template = Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.\nReactiveUI and Contributors licenses this file to you under the MIT license.\nSee the LICENSE file in the project root for full license information.
+file_header_template = Copyright (c) ReactiveUI and Contributors. All rights reserved.\nReactiveUI and Contributors licenses this file to you under the MIT license.\nSee the LICENSE file in the project root for full license information.
 stylesharp.summary_single_line_max_length = 120
 
 stylesharp.SST2313.allowed_enum_storage = int, uint, long, ulong # deliberately widened enums stay legal
@@ -1596,7 +1597,7 @@ dotnet_diagnostic.PSH1110.severity = error # Use the collection's own predicate 
 dotnet_diagnostic.PSH1111.severity = error # Use Contains for membership tests
 dotnet_diagnostic.PSH1112.severity = error # Seed the collection through its constructor
 dotnet_diagnostic.PSH1113.severity = error # Sort naturally instead of ordering by the element itself
-dotnet_diagnostic.PSH1114.severity = error # Freeze static lookup collections that are never mutated
+dotnet_diagnostic.PSH1114.severity = none # Freeze static lookup collections - Frozen collections are not used in these projects; their construction cost is not repaid in libraries or short-lived hosts
 dotnet_diagnostic.PSH1115.severity = error # Insert-if-absent should probe the dictionary once
 dotnet_diagnostic.PSH1116.severity = error # Probe string-keyed collections with a span through GetAlternateLookup
 dotnet_diagnostic.PSH1117.severity = error # Ask the collection whether it is empty

@@ -1,4 +1,4 @@
-// Copyright (c) 2019-2026 ReactiveUI and Contributors. All rights reserved.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
@@ -14,7 +14,7 @@ namespace ReactiveUI.Validation.Tests;
 
 /// <summary>Tests for the generic <see cref="ObservableValidation{TViewModel, TValue}"/> and for <see cref="ObservableValidation{TViewModel,TValue,TProp}"/> as well.</summary>
 [System.Diagnostics.DebuggerDisplay("ObservableValidationTests: {_validState}")]
-public class ObservableValidationTests
+public partial class ObservableValidationTests
 {
     /// <summary>The error message used by rules in these tests.</summary>
     private const string BrokenMessage = "broken";
@@ -199,7 +199,7 @@ public class ObservableValidationTests
             new ObservableValidation<TestViewModel, string?, string?>(
                 viewModel,
                 model => model.Name!,
-                viewModel.WhenAnyValue(x => x.Name),
+                viewModel.WhenAnyValue(static x => x.Name),
                 static state => !string.IsNullOrWhiteSpace(state),
                 "Name shouldn't be empty.");
 
