@@ -9,18 +9,23 @@ retiring an adaptation. The generated validation surface is described in the
 [migration guide](docs/examples/generated-validation.md); trimming and NativeAOT
 in [NativeAOT and generators](docs/aot-and-generators.md).
 
-Use .NET SDK 10.0.403 (pinned in `global.json`) and Python 3. On the Runic
+Use .NET SDK 11.0.100 (pinned in `global.json`) with the .NET 10 runtime (10.0.15,
+for example through SDK 10.0.404) beside it, and Python 3. Both libraries and their
+test projects target `net10.0` and `net11.0`; `dotnet test` runs both, and
+`bash eng/ci/check-dotnet.sh` checks the SDK and both runtimes. On the Runic
 desktop, reuse the locked shell with `direnv exec ../runic-sdk <command>` from
-the repository root (or `direnv exec ../../runic-sdk <command>` from `src`).
+the repository root (or `direnv exec ../../runic-sdk <command>` from `src`); it
+provides SDK 11.0.100 and SDK 10.0.404.
 
 ```sh
 cd src
 dotnet build ReactiveUI.Validation.slnx -c Release -warnaserror
 dotnet test --solution ReactiveUI.Validation.slnx -c Release -- --maximum-parallel-tests 4 --report-trx
 dotnet pack ReactiveUI.Validation.slnx -c Release --no-build -o ../artifacts/packages
+dotnet run --project examples/Checkout/Checkout.csproj -c Release -f net11.0  # and -f net10.0, and Checkout.Reactive
 cd ..
-python3 eng/verify-packages.py
-python3 eng/verify-packages.py --sdk 10.0.115  # needs SDK 10.0.115 installed beside the pin, as in CI
+python3 eng/verify-packages.py  # net10.0 and net11.0 consumers of both flavors
+python3 eng/verify-packages.py --sdk 10.0.115  # a net10.0 consumer on SDK 10.0.115 (Roslyn 5.0), installed beside the pin as in CI
 python3 -B -m unittest discover -s eng -p 'test_verify_*.py'
 python3 -B -m unittest discover -s eng/release -p test_release_assets.py
 node eng/upstream/test-collect-inventory.mjs
@@ -28,7 +33,7 @@ node eng/upstream/test-prepare-review.mjs
 node eng/upstream/test-review-issue.mjs
 ```
 
-Both `RunicArtifex.DynamicData` 10.0.0 flavors restore from NuGet.org
+Both `RunicArtifex.DynamicData` 11.0.0 flavors restore from NuGet.org
 through the package source mapping in `nuget.config`. The two shipping libraries
 restore in locked mode from their `packages.lock.json`, which pins every package's
 NuGet content hash; the package gates also compare the restored NuGet.org archives
@@ -41,12 +46,17 @@ released baseline still uses the GitHub-released `Runic.DynamicData`
 10.0.0-runic.5 pair; the gate restores it into `artifacts/dependencies` itself
 (`python3 eng/restore-fork-dependencies.py --legacy`).
 
-The core solution builds the generator, both .NET 10 libraries and their tests:
+The core solution builds the generator, both libraries for `net10.0` and `net11.0`,
+their tests and the checkout example of each flavor:
 
 | Validation package | ReactiveUI package | DynamicData package |
 | --- | --- | --- |
-| `RunicArtifex.ReactiveUI.Validation` | `ReactiveUI` 26.0.1 | `RunicArtifex.DynamicData` |
-| `RunicArtifex.ReactiveUI.Validation.Reactive` | `ReactiveUI.Reactive` 26.0.1 | `RunicArtifex.DynamicData.Reactive` |
+| `RunicArtifex.ReactiveUI.Validation` | `ReactiveUI` 28.1.0, `ReactiveUI.Primitives` 10.4.1 | `RunicArtifex.DynamicData` 11.0.0 |
+| `RunicArtifex.ReactiveUI.Validation.Reactive` | `ReactiveUI.Reactive` 28.1.0, `ReactiveUI.Primitives.Reactive` 10.4.1 | `RunicArtifex.DynamicData.Reactive` 11.0.0 |
+
+ReactiveUI.Primitives 10.4.1 is the floor: 10.4.0, which ReactiveUI 28.1 asks for,
+can run a cancelled scheduled action with a cleared state
+([reactiveui/Primitives#285](https://github.com/reactiveui/Primitives/pull/285)).
 
 Keep both shared-source flavors working. The Reactive flavor exposes
 `DynamicData.Reactive.IObservableList`; Primitives exposes

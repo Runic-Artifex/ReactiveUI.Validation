@@ -4,7 +4,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), the [maintenance policy](docs/maintenan
 and the [fork difference register](docs/fork-differences.md) before implementation,
 and verify claims against the current branch. Reuse the Runic SDK's locked shell
 on NixOS and build/test from `src`; NuGet.org supplies the DynamicData pair. CI
-requires only the core .NET 10 solution; platform projects are retained
+requires only the core `net10.0;net11.0` solution; platform projects are retained
 separately. The upstream guidance below applies within this fork's scope.
 
 Preserve existing upstream and Runic history. Monthly syncs start from fetched
@@ -15,7 +15,8 @@ difference changes or retires, and keep useful regressions after an upstream
 replacement. Nothing is sent upstream. The monthly upstream review is a workflow
 artifact plus an `Upstream review YYYY-MM` issue; never commit inventory snapshots.
 
-Preserve the .NET 10/SDK pin, both shared-source flavors, the matching released
+Preserve the SDK 11 pin with the .NET 10 runtime beside it, the `net10.0;net11.0`
+targets, the generator's Roslyn 5.0 build (SDK 10.0.1xx consumers), both shared-source flavors, the matching released
 RunicArtifex.DynamicData pair from NuGet.org, scheduler/namespace contracts and
 the branded `RunicArtifex.ReactiveUI.Validation*` package IDs; the legacy
 `Runic.ReactiveUI.Validation*` IDs are GitHub-release-only history kept by the

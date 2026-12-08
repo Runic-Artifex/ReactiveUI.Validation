@@ -1,8 +1,8 @@
-# Runic ReactiveUI.Validation (.NET 10)
+# Runic ReactiveUI.Validation (.NET 10 and .NET 11)
 
 This Runic-Artifex fork of upstream ReactiveUI.Validation uses ReactiveUI
-**26.0.1** with the released **10.0.0** RunicArtifex.DynamicData packages
-from NuGet.org.
+**28.1.0** (ReactiveUI.Primitives **10.4.1** or later) with the released **11.0.0**
+RunicArtifex.DynamicData packages from NuGet.org.
 It ships two core NuGet packages:
 
 | Package ID | Namespace root | Dependencies |
@@ -10,7 +10,7 @@ It ships two core NuGet packages:
 | [`RunicArtifex.ReactiveUI.Validation`](https://www.nuget.org/packages/RunicArtifex.ReactiveUI.Validation) | `ReactiveUI.Validation` | `ReactiveUI`, `RunicArtifex.DynamicData` |
 | [`RunicArtifex.ReactiveUI.Validation.Reactive`](https://www.nuget.org/packages/RunicArtifex.ReactiveUI.Validation.Reactive) | `ReactiveUI.Validation.Reactive` | `ReactiveUI.Reactive`, `RunicArtifex.DynamicData.Reactive` |
 
-Both target .NET 10. Use the flavor that matches your ReactiveUI package; the
+Both target `net10.0` and `net11.0`. Use the flavor that matches your ReactiveUI package; the
 Reactive flavor's validation collection uses `DynamicData.Reactive` types. Keep
 one flavor per application and replace upstream Validation and DynamicData
 references with the matching `RunicArtifex.*` IDs. The namespaces and assembly
@@ -107,8 +107,9 @@ ReactiveUI.Validation was originally developed by [@jcmm33](https://github.com/j
 
 ## Runic support and packages
 
-The two packages listed above support .NET 10, including platform-specific .NET 10
-applications. AndroidX source projects are retained for separate workload builds;
+The two packages listed above support .NET 10 and .NET 11 (`net10.0` and `net11.0`
+assets), including platform-specific applications on either. Applications still build
+with a .NET 10 SDK from 10.0.100 (Roslyn 5.0) on. AndroidX source projects are retained for separate workload builds;
 they are not included in the core release assets. See [CONTRIBUTING](CONTRIBUTING.md).
 
 ## How to Use

@@ -1,8 +1,8 @@
 # Child collection validation
 
 The executable [.NET 10 recipe](../../examples/CollectionValidation/CollectionValidationRecipe.cs)
-uses ReactiveUI 26.0.1 and the matching **released** RunicArtifex.DynamicData
-10.0.0 flavor from NuGet.org. It covers the collection goals from the dated review of
+uses ReactiveUI 28.1.0 and the matching **released** RunicArtifex.DynamicData
+11.0.0 flavor from NuGet.org. It covers the collection goals from the dated review of
 [#173](https://github.com/reactiveui/ReactiveUI.Validation/issues/173) and
 [#450](https://github.com/reactiveui/ReactiveUI.Validation/issues/450).
 Neither example participates in the core solution or normal package output.
@@ -16,7 +16,7 @@ dotnet run --project examples/CollectionValidation/Reactive/CollectionValidation
 
 On the Runic NixOS desktop, prefix each command with
 `direnv exec /absolute/path/to/runic-sdk`. The root `global.json` selects SDK
-10.0.403; the example project references the matching Validation flavor, which
+11.0.100 (the recipe targets `net10.0`, which runs on the .NET 10 runtime beside it); the example project references the matching Validation flavor, which
 supplies the existing pinned dependency cohort. No sibling DynamicData build is
 used.
 

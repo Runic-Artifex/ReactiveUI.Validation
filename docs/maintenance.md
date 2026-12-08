@@ -7,8 +7,11 @@ lists the adaptations and regressions to preserve; the
 
 ## Repository and integration ownership
 
-Runic `main` on `origin` is the maintained integration branch, based on upstream
-[`cde3062`](https://github.com/reactiveui/ReactiveUI.Validation/commit/cde3062937752abeb4216a92c15f5b3b37be9a34).
+Runic `main` on `origin` is the maintained integration branch. It was forked from upstream
+[`cde3062`](https://github.com/reactiveui/ReactiveUI.Validation/commit/cde3062937752abeb4216a92c15f5b3b37be9a34)
+and last merged upstream at
+[`5d0a1eb`](https://github.com/reactiveui/ReactiveUI.Validation/commit/5d0a1eb8d38ff958e6dbc06fc34bca643c38118d)
+(the 2026-12 sync, [#23](https://github.com/Runic-Artifex/ReactiveUI.Validation/issues/23)).
 Start work from fetched `origin/main`; a local `main` may be behind. Topic
 branches carry small logical changes with their regressions.
 
@@ -51,7 +54,7 @@ To sync:
    change can silently restore targets, package IDs, namespaces or workflows.
 4. Put behavioral adaptations in logical topic commits with focused regressions.
    Update the register when a difference is added, changed or retired. Preserve
-   both flavors and both .NET 10 API baselines.
+   both flavors and their `net10.0` and `net11.0` API baselines.
 5. Run the gates below. Record the inputs, accepted/deferred changes, conflict
    decisions and verification in the sync PR description.
 6. Integrate the tested branch into `main` without squashing. If `main` moved,
@@ -76,12 +79,16 @@ not a full sync.
 ## Coupled dependency updates
 
 Validation consumes **released packages**, not a DynamicData checkout. The cohort
-is ReactiveUI/ReactiveUI.Reactive 26.0.1 with RunicArtifex.DynamicData/RunicArtifex.DynamicData.Reactive
-[10.0.0](https://www.nuget.org/packages/RunicArtifex.DynamicData/10.0.0)
-(DynamicData fork commit `b407196c31a626627bb86452d09460cb4cc4bc7f`, also the
-[GitHub release](https://github.com/Runic-Artifex/DynamicData/releases/tag/v10.0.0))
-on .NET 10, pinned in [src/Directory.Packages.props](../src/Directory.Packages.props)
-and restored from NuGet.org.
+is ReactiveUI/ReactiveUI.Reactive 28.1.0 (ReactiveUI.Binding 12.2.0, ReactiveUI.SourceGenerators
+7.2.0, Splat 22.1.1) with ReactiveUI.Primitives/ReactiveUI.Primitives.Reactive 10.4.1 as the
+floor and RunicArtifex.DynamicData/RunicArtifex.DynamicData.Reactive
+[11.0.0](https://www.nuget.org/packages/RunicArtifex.DynamicData/11.0.0)
+(the [GitHub release](https://github.com/Runic-Artifex/DynamicData/releases/tag/v11.0.0))
+on `net10.0` and `net11.0`, pinned in [src/Directory.Packages.props](../src/Directory.Packages.props)
+and restored from NuGet.org. The generator's producer profiles follow the
+ReactiveUI.SourceGenerators and ReactiveUI.Binding versions of the cohort
+([ProducerProfiles.md](../src/ReactiveUI.Validation.SourceGenerators/Producers/ProducerProfiles.md));
+recheck them with the generator tests whenever ReactiveUI moves.
 
 When DynamicData changes, publish its tested pair to NuGet.org first, then update
 both Validation pins together with the SHA-256 pins in
@@ -100,8 +107,9 @@ namespaces and schedulers. No upstream `DynamicData` package may enter either
 consumer graph, and Primitives consumers must stay free of System.Reactive.
 Renovate proposals are inputs only: NuGet automation does not update the
 SHA-256 pins or prove cohort compatibility. SDK, runtime, platform and
-major ReactiveUI upgrades (including ReactiveUI 25 or .NET 11 support) are
-support-policy decisions, not side effects of a merge.
+major ReactiveUI upgrades are support-policy decisions, not side effects of a
+merge; the ReactiveUI 28 cohort and `net11.0` were adopted on 2026-12-07 (D088.5,
+D088.7).
 
 ## Urgent fixes and conflicts
 
@@ -141,7 +149,8 @@ Build before testing; never use `--no-build` for tests. Packing with `--no-build
 is only valid after building the same source. Review the
 [Primitives](../src/ReactiveUI.Validation/PublicAPI/net10.0/PublicAPI.txt) and
 [Reactive](../src/ReactiveUI.Validation.Reactive/PublicAPI/net10.0/PublicAPI.txt)
-baselines for intentional changes; do not regenerate them to accept drift.
+baselines (and their identical `net11.0` copies) for intentional changes; do not
+regenerate them to accept drift.
 
 Focused test runs must check discovery and a minimum executed count, not just
 the exit code; zero discovered or executed tests is never a pass. TUnit class
@@ -219,7 +228,11 @@ release sets the exact version (`9.0.0`) for the one release commit, and the nex
 commit moves `main` to the next prerelease line (`9.1-runic.{height}` after
 `9.0.0`), so later pushes never produce the released version again. `9.0.0` was
 the first stable release and `9.0.1` a fix release made the same way (exact
-version for one commit, then back to `9.1-runic.{height}`); `main` now produces `9.1.0-runic.N`. Releases are tagged `v<version>`; the older
+version for one commit, then back to `9.1-runic.{height}`); `main` now produces `9.1.0-runic.N`.
+The ReactiveUI 28 and `net10.0;net11.0` line is the next major: its release PR sets
+`10.0.0` exactly, as the DynamicData fork did for `11.0.0`, and `main` then returns to
+`10.1-runic.{height}`. Since the 2026-12 sync the release guard accepts only major 10,
+so a `9.1.0-runic.N` built on the new cohort cannot be published. Releases are tagged `v<version>`; the older
 `runic-v8.1.0-runic.0.*` releases are historical.
 
 The [release workflow](../.github/workflows/release.yml) promotes the exact Linux
