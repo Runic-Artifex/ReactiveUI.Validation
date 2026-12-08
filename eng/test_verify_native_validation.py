@@ -53,11 +53,19 @@ class NativeGateTests(unittest.TestCase):
         self.assertEqual(legacy["runic.dynamicdata.reactive"], VERIFY.DEPENDENCIES.LEGACY_VERSION)
         self.assertNotIn("runicartifex.dynamicdata", legacy)
         self.assertNotIn("runicartifex.dynamicdata.reactive", legacy)
+        # The baseline was built on ReactiveUI 26.0.1; the current cohort pin does not apply to it.
+        self.assertEqual(legacy["reactiveui"], VERIFY.DEPENDENCIES.LEGACY_REACTIVE_UI_VERSION)
+        self.assertEqual(legacy["reactiveui.reactive"], VERIFY.DEPENDENCIES.LEGACY_REACTIVE_UI_VERSION)
         graph = CORE_TESTS.consumer_graph()
         current_identity = f"RunicArtifex.DynamicData/{current['runicartifex.dynamicdata']}"
         legacy_identity = f"Runic.DynamicData/{legacy['runic.dynamicdata']}"
         graph["libraries"][legacy_identity] = graph["libraries"].pop(current_identity)
         graph["targets"]["net10.0"][legacy_identity] = graph["targets"]["net10.0"].pop(current_identity)
+        for package in ("ReactiveUI", "ReactiveUI.Core"):
+            current_package = f"{package}/{current['reactiveui']}"
+            legacy_package = f"{package}/{legacy['reactiveui']}"
+            graph["libraries"][legacy_package] = graph["libraries"].pop(current_package)
+            graph["targets"]["net10.0"][legacy_package] = graph["targets"]["net10.0"].pop(current_package)
         # The released baseline is the legacy Runic.ReactiveUI.Validation ID.
         current_validation = f"RunicArtifex.ReactiveUI.Validation/{CORE_TESTS.VERSION}"
         legacy_validation = f"Runic.ReactiveUI.Validation/{CORE_TESTS.VERSION}"

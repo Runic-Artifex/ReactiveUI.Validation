@@ -26,6 +26,8 @@ DIGESTS = {
     "RunicArtifex.DynamicData.Reactive": "683453a39ed1dcf0c0eab4872af2fb9fac6add66e7e34e18dd09ddcd6b41d43e",
 }
 LEGACY_VERSION = "10.0.0-runic.5"
+# The ReactiveUI cohort the released Validation baseline (8.1.0-runic.0.790.17) was built on.
+LEGACY_REACTIVE_UI_VERSION = "26.0.1"
 LEGACY_DIGESTS = {
     "Runic.DynamicData": "ebd6e4329af148f8a1b3caa00e1391726e2379872b027a693cce787718055366",
     "Runic.DynamicData.Reactive": "49f3e11fdd62b357b376ee26b45deca94cbfc1a52a918bc228aff09c92fc5268",

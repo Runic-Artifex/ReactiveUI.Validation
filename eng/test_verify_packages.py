@@ -20,40 +20,89 @@ PINS = VERIFY.dependency_pins(Path(__file__).resolve().parent.parent)
 VERSION = "8.1.0-runic.0.790"
 
 
-def consumer_graph(reactive=False):
-    """A minimal resolved net10.0 cohort, including the shared ReactiveUI core."""
+def consumer_graph(reactive=False, framework="net10.0"):
+    """A minimal resolved cohort for one consumer target, including the shared ReactiveUI core and Primitives floor."""
     suffix = ".Reactive" if reactive else ""
     identities = [
         f"RunicArtifex.ReactiveUI.Validation{suffix}/{VERSION}",
         f"RunicArtifex.DynamicData{suffix}/{PINS[f'runicartifex.dynamicdata{suffix}'.casefold()]}",
         f"ReactiveUI{suffix}/{PINS[f'reactiveui{suffix}'.casefold()]}",
         f"ReactiveUI.Core/{PINS[f'reactiveui{suffix}'.casefold()]}",
+        f"ReactiveUI.Primitives/{PINS['reactiveui.primitives']}",
     ]
     if reactive:
-        identities.append("System.Reactive/7.0.0")
+        identities += [f"ReactiveUI.Primitives.Reactive/{PINS['reactiveui.primitives.reactive']}", "System.Reactive/7.0.0"]
     return {"libraries": {name: {"type": "package"} for name in identities},
-            "targets": {"net10.0": {name: {} for name in identities}}}
+            "targets": {framework: {name: {} for name in identities}}}
 
 
 def package_metadata(reactive=False):
-    """A valid shipped nuspec; unrelated allowed dependencies remain permitted."""
+    """A valid shipped nuspec with one group per target; unrelated allowed dependencies remain permitted."""
     suffix = ".Reactive" if reactive else ""
+    primitives = "".join(f'<dependency id="{name}" version="{PINS[name.casefold()]}" />' for name in VERIFY.primitives_ids(reactive))
+    groups = "".join(f'''<group targetFramework="{framework}">
+          <dependency id="RunicArtifex.DynamicData{suffix}" version="{PINS[f'runicartifex.dynamicdata{suffix}'.casefold()]}" />
+          <dependency id="ReactiveUI{suffix}" version="{PINS[f'reactiveui{suffix}'.casefold()]}" />
+          {primitives}
+          <dependency id="Splat" version="22.1.1" />
+        </group>''' for framework in VERIFY.LIBRARY_FRAMEWORKS)
     return ET.fromstring(f'''<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
       <metadata><id>RunicArtifex.ReactiveUI.Validation{suffix}</id><version>{VERSION}</version>
         <copyright>Copyright (c) ReactiveUI and Contributors</copyright>
-        <dependencies><group targetFramework="net10.0">
-          <dependency id="RunicArtifex.DynamicData{suffix}" version="{PINS[f'runicartifex.dynamicdata{suffix}'.casefold()]}" />
-          <dependency id="ReactiveUI{suffix}" version="{PINS[f'reactiveui{suffix}'.casefold()]}" />
-          <dependency id="Splat" version="21.0.0" />
-        </group></dependencies>
+        <dependencies>{groups}</dependencies>
       </metadata></package>''')
 
 
 class PackageCohortTests(unittest.TestCase):
     def test_both_valid_flavors_and_shared_core_are_allowed(self):
         for reactive in (False, True):
-            VERIFY.verify_graph(consumer_graph(reactive), reactive, PINS, VERSION)
+            for framework in VERIFY.LIBRARY_FRAMEWORKS:
+                VERIFY.verify_graph(consumer_graph(reactive, framework), reactive, PINS, VERSION, framework)
             self.assertEqual(VERIFY.verify_metadata(package_metadata(reactive), reactive, PINS), VERSION)
+
+    def test_consumer_sdk_builds_every_target_it_supports(self):
+        self.assertEqual(VERIFY.consumer_frameworks("11.0.100"), ("net10.0", "net11.0"))
+        self.assertEqual(VERIFY.consumer_frameworks("10.0.115"), ("net10.0",))
+        with self.assertRaises(ValueError):
+            VERIFY.consumer_frameworks("9.0.300")
+
+    def test_each_target_group_must_pin_the_cohort_and_primitives_floor(self):
+        for reactive in (False, True):
+            suffix = ".Reactive" if reactive else ""
+            for identity in (f"RunicArtifex.DynamicData{suffix}", f"ReactiveUI{suffix}", *VERIFY.primitives_ids(reactive)):
+                for framework in VERIFY.LIBRARY_FRAMEWORKS:
+                    with self.subTest(reactive=reactive, name=identity, framework=framework):
+                        metadata = package_metadata(reactive)
+                        group = next(item for item in metadata.findall("n:metadata/n:dependencies/n:group", VERIFY.NS)
+                                     if item.get("targetFramework") == framework)
+                        dependency = next(item for item in group.findall("n:dependency", VERIFY.NS) if item.get("id") == identity)
+                        dependency.set("version", "10.4.0")
+                        with self.assertRaisesRegex(ValueError, "central pin"):
+                            VERIFY.verify_metadata(metadata, reactive, PINS)
+
+    def test_package_must_declare_one_group_per_target(self):
+        for framework in VERIFY.LIBRARY_FRAMEWORKS:
+            with self.subTest(missing=framework):
+                metadata = package_metadata()
+                dependencies = metadata.find("n:metadata/n:dependencies", VERIFY.NS)
+                dependencies.remove(next(item for item in dependencies if item.get("targetFramework") == framework))
+                with self.assertRaisesRegex(ValueError, "one dependency group per target"):
+                    VERIFY.verify_metadata(metadata, False, PINS)
+        metadata = package_metadata()
+        ET.SubElement(metadata.find("n:metadata/n:dependencies", VERIFY.NS), f"{{{VERIFY.NS['n']}}}group",
+                      {"targetFramework": "net9.0"})
+        with self.assertRaisesRegex(ValueError, "one dependency group per target"):
+            VERIFY.verify_metadata(metadata, False, PINS)
+
+    def test_floor_below_the_primitives_pin_is_a_generation_mismatch(self):
+        for reactive in (False, True):
+            for name in VERIFY.primitives_ids(reactive):
+                with self.subTest(reactive=reactive, name=name):
+                    graph = consumer_graph(reactive)
+                    identity = f"{name}/{PINS[name.casefold()]}"
+                    graph["libraries"][f"{name}/10.4.0"] = graph["libraries"].pop(identity)
+                    with self.assertRaisesRegex(ValueError, "must resolve package"):
+                        VERIFY.verify_graph(graph, reactive, PINS, VERSION)
 
     def test_transitive_upstream_and_opposite_flavors_are_rejected(self):
         cases = {
@@ -105,6 +154,8 @@ class PackageCohortTests(unittest.TestCase):
         graph["targets"]["net11.0"] = deepcopy(graph["targets"]["net10.0"])
         with self.assertRaisesRegex(ValueError, "exactly the net10.0"):
             VERIFY.verify_graph(graph, False, PINS, VERSION)
+        with self.assertRaisesRegex(ValueError, "exactly the net11.0"):
+            VERIFY.verify_graph(consumer_graph(), False, PINS, VERSION, "net11.0")
 
     def test_package_declaration_must_match_flavor_and_pin(self):
         for replacement in ("DynamicData", "RunicArtifex.DynamicData.Reactive", "Runic.DynamicData", "ReactiveUI.Reactive"):
@@ -144,7 +195,7 @@ class PackageCohortTests(unittest.TestCase):
     def test_unexpected_shipped_target_or_package_id_is_rejected(self):
         metadata = package_metadata()
         metadata.find("n:metadata/n:dependencies/n:group", VERIFY.NS).set("targetFramework", "net11.0")
-        with self.assertRaisesRegex(ValueError, "net10.0 dependency group"):
+        with self.assertRaisesRegex(ValueError, "one dependency group per target"):
             VERIFY.verify_metadata(metadata, False, PINS)
         with self.assertRaisesRegex(ValueError, "Expected package ID"):
             VERIFY.verify_metadata(package_metadata(True), False, PINS)

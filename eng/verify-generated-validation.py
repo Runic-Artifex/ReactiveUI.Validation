@@ -33,13 +33,13 @@ NEGATIVES = {"NEGATIVE_OPAQUE_SELECTOR": "RUVG001", "NEGATIVE_UNMARKED_INIT": "R
              "NEGATIVE_INVALID_ASSIGNMENT": "RUVG006", "NEGATIVE_VALUE_VIEW": "RUVG006"}
 LEGACY_SOURCE = "2550376b230ccfb78beb8d3b4ced8866b65d809e"
 LEGACY_VERSION = "8.1.0-runic.0.790.17.15.10"
-ILLINK_VERSION = "10.0.14"
-ILLINK_ARCHIVE_SHA256 = "e2a71b32b5c135dc2b0c87ea8fba6c9e677332e00bf959fbcdced239b825b75c"
+ILLINK_VERSION = "10.0.15"
+ILLINK_ARCHIVE_SHA256 = "214a4264933e9143fc1c39ba31e37640d03b6b71b4ec834c21d2bc07987f2ed9"
 ILLINK_TARGET_SHA256 = "f1bbe7e9e79badb900a594691fe4c6738e906d911ee3e50975434d09035a2568"
-# NuGet's signed-package content hash excludes signature bytes. Independently
-# derived from this exact archive by the locked SDK's PackageArchiveReader.
-ILLINK_CONTENT_SHA512 = "YlTamXppEQls6DYWt7RdUuwWDb0lyw/vXCaGeQpLCpsLmfwGuCkOz/vIGgMTV7ECsJcavkCOkxZXv9s8rdAHkQ=="
-ILLINK_ARCHIVE_SHA512 = "YgO/Gkx7Ebb/0FIjQoNRdqn2e1IuzCZaiT3KzPkIIbTvQ17QRGfYNGBCDwkcMOtx2JOzWn0Kwqnuh6SdbSfZqw=="
+# The ILLink task package SDK 11.0.100 selects for net10.0 consumers (10.0.15). NuGet's
+# signed-package content hash excludes signature bytes; it matches the restored .nupkg.metadata.
+ILLINK_CONTENT_SHA512 = "u0WnRcZgBZYHlVFpbe/3Adpmb9rmNJ8/fmEwqc/xjB7fFppq+gfaLJd3Sdaw+J02zV0eP/T9dneQ3Dv5jWw6bw=="
+ILLINK_ARCHIVE_SHA512 = "q/cuZxi8XPwa4dpK+7y9t3KoL7T6qQZUtIqqN96YKx1Kcgr/bhD0K3U+OaLlrWVn6R23UrsEr8FARqKYVuE3Zg=="
 LEGACY_PACKAGES = {
     "Primitives": "b68cfe33d5f1bf4aeee612bd2baaffdb25f1a0a918d6594db65e592a844ac800",
     "Reactive": "c1c921c16ee79018fcaa4b881c810f850d3018fde70400064b73a0308bd028e6",

@@ -34,6 +34,9 @@ ANALYZER_FOLDERS = ("roslyn5.0", "roslyn5.9")
 UNSUPPORTED_COMPILER_API = "roslyn4.14"
 # Upstream's notice since #1015, without years (D088.7); the release guard requires the same.
 COPYRIGHT = "Copyright (c) ReactiveUI and Contributors"
+# The shipped library targets, each with its own dependency group. The legacy .5 baseline shipped net10.0 only.
+LIBRARY_FRAMEWORKS = ("net10.0", "net11.0")
+LEGACY_FRAMEWORKS = ("net10.0",)
 
 
 def module(name, path):
@@ -65,6 +68,30 @@ def dynamic_data_family(pins):
     if len(families) != 1:
         raise ValueError("A dependency cohort must pin exactly one DynamicData package family")
     return families[0]
+
+
+def consumer_frameworks(sdk):
+    """The library targets a consumer SDK can build: a .NET 10 SDK only net10.0, a .NET 11 SDK both."""
+    major = int(sdk.split(".", 1)[0])
+    frameworks = tuple(framework for framework in LIBRARY_FRAMEWORKS if int(framework[3:].split(".", 1)[0]) <= major)
+    if not frameworks:
+        raise ValueError(f"SDK {sdk} cannot build any shipped target framework")
+    return frameworks
+
+
+def primitives_ids(reactive, family=DYNAMIC_DATA_FAMILIES[0]):
+    """The ReactiveUI.Primitives packages whose floor each current flavor pins (10.4.1 since the ReactiveUI 28 cohort).
+
+    The legacy baseline predates the floor and pins none.
+    """
+    if family != DYNAMIC_DATA_FAMILIES[0]:
+        return ()
+    return ("ReactiveUI.Primitives", "ReactiveUI.Primitives.Reactive") if reactive else ("ReactiveUI.Primitives",)
+
+
+def package_frameworks(family=DYNAMIC_DATA_FAMILIES[0]):
+    """The library targets a package of this family ships."""
+    return LIBRARY_FRAMEWORKS if family == DYNAMIC_DATA_FAMILIES[0] else LEGACY_FRAMEWORKS
 
 
 def flavor_ids(reactive, family=DYNAMIC_DATA_FAMILIES[0]):
@@ -102,25 +129,26 @@ def verify_metadata(metadata, reactive, pins):
     if not version or not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", version):
         raise ValueError(f"Expected a Runic SemVer version, got {version}")
     groups = metadata.findall("n:metadata/n:dependencies/n:group", NS)
-    if len(groups) != 1 or groups[0].get("targetFramework") != "net10.0":
-        raise ValueError(f"{package_id} must declare exactly one net10.0 dependency group")
+    frameworks = package_frameworks(family)
+    if sorted(group.get("targetFramework") or "" for group in groups) != list(frameworks):
+        raise ValueError(f"{package_id} must declare exactly one dependency group per target: {', '.join(frameworks)}")
     dependencies = metadata.findall("n:metadata/n:dependencies/n:dependency", NS)
     if dependencies:
         raise ValueError(f"{package_id} must declare dependencies inside its target group")
-    dependencies = groups[0].findall("n:dependency", NS)
-    declared = {}
-    for dependency in dependencies:
-        name = dependency.attrib["id"].casefold()
-        if name in declared:
-            raise ValueError(f"Duplicate dependency {name} in {package_id}")
-        declared[name] = dependency.get("version")
-    unexpected = set(declared) & forbidden_ids(reactive, family)
-    if unexpected:
-        raise ValueError(f"Forbidden dependencies in {package_id}: {sorted(unexpected)}")
-    for name in (dynamic_data, reactive_ui):
-        expected = pins[name.casefold()]
-        if declared.get(name.casefold()) not in (expected, f"[{expected}]"):
-            raise ValueError(f"{package_id} must declare {name} at the central pin {expected}")
+    for group in groups:
+        declared = {}
+        for dependency in group.findall("n:dependency", NS):
+            name = dependency.attrib["id"].casefold()
+            if name in declared:
+                raise ValueError(f"Duplicate dependency {name} in {package_id}")
+            declared[name] = dependency.get("version")
+        unexpected = set(declared) & forbidden_ids(reactive, family)
+        if unexpected:
+            raise ValueError(f"Forbidden dependencies in {package_id}: {sorted(unexpected)}")
+        for name in (dynamic_data, reactive_ui, *primitives_ids(reactive, family)):
+            expected = pins[name.casefold()]
+            if declared.get(name.casefold()) not in (expected, f"[{expected}]"):
+                raise ValueError(f"{package_id} must declare {name} at the central pin {expected} for {group.get('targetFramework')}")
     return version
 
 
@@ -265,7 +293,7 @@ def verify_unsupported_compiler(code, text):
         raise ValueError("An older compiler must fail only with RUVB001")
 
 
-def verify_graph(assets, reactive, pins, validation_version):
+def verify_graph(assets, reactive, pins, validation_version, framework="net10.0"):
     """Reject restored graphs that mix package flavors or dependency generations."""
     family = dynamic_data_family(pins)
     package_id, dynamic_data, reactive_ui = flavor_ids(reactive, family)
@@ -284,17 +312,18 @@ def verify_graph(assets, reactive, pins, validation_version):
         dynamic_data.casefold(): pins[dynamic_data.casefold()],
         reactive_ui.casefold(): pins[reactive_ui.casefold()],
         "reactiveui.core": pins[reactive_ui.casefold()],
+        **{name.casefold(): pins[name.casefold()] for name in primitives_ids(reactive, family)},
     }
     for name, version in expected_packages.items():
         if libraries.get(name) != (version, "package"):
             raise ValueError(f"{package_id} must resolve package {name}/{version}")
     targets = assets.get("targets", {})
-    if set(targets) != {"net10.0"}:
-        raise ValueError(f"{package_id} consumer must restore exactly the net10.0 target")
-    target_ids = {identity.casefold() for identity in targets["net10.0"]}
+    if set(targets) != {framework}:
+        raise ValueError(f"{package_id} consumer must restore exactly the {framework} target")
+    target_ids = {identity.casefold() for identity in targets[framework]}
     for name, version in expected_packages.items():
         if f"{name}/{version}".casefold() not in target_ids:
-            raise ValueError(f"Missing {name}/{version} in the net10.0 consumer target")
+            raise ValueError(f"Missing {name}/{version} in the {framework} consumer target")
 
 
 def run_expecting_failure(command, log, cwd):
@@ -333,6 +362,8 @@ def main():
     if consumer_sdk == pinned_sdk and report["sdk"] != pinned_sdk:
         raise ValueError("Pinned SDK is required")
     dynamic_data_hashes = verified_dynamic_data_inputs(pins)
+    frameworks = consumer_frameworks(consumer_sdk)
+    report["consumerFrameworks"] = list(frameworks)
     selected = []
     for reactive in (False, True):
         package_id, _, _ = flavor_ids(reactive)
@@ -345,8 +376,8 @@ def main():
             frameworks = {name.split("/")[1] for name in archive.namelist()
                           if name.startswith("lib/") and name.endswith(".dll")}
             verify_package_analyzers(archive.namelist())
-        if frameworks != {"net10.0"}:
-            raise ValueError(f"{package_id} must contain only net10.0 library assemblies")
+        if frameworks != set(LIBRARY_FRAMEWORKS):
+            raise ValueError(f"{package_id} must contain exactly the {', '.join(LIBRARY_FRAMEWORKS)} library assemblies")
         version = verify_metadata(metadata, reactive, pins)
         verify_repository_source(metadata, packages[0], source)
         selected.append((reactive, package_id, version, packages[0], digest(packages[0])))
@@ -388,11 +419,10 @@ def main():
   </packageSourceMapping>
 </configuration>
 ''')
-            project = folder / "Smoke.csproj"
-            project.write_text(f'''<Project Sdk="Microsoft.NET.Sdk">
+            project_text = lambda framework: f'''<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>{framework}</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -405,10 +435,10 @@ def main():
     <WriteLinesToFile File="$(MSBuildProjectDirectory)/obj/compiler-inputs.txt" Lines="@(_ValidationCompilerInput)" Overwrite="true" />
   </Target>
 </Project>
-''')
+'''
             validation = f"ReactiveUI.Validation{suffix}"
             rx = f"ReactiveUI{suffix}"
-            (folder / "Program.cs").write_text(f'''using {rx};
+            program = f'''using {rx};
 using {rx}.Builder;
 using {validation}.Components.Abstractions;
 using {validation}.Contexts;
@@ -546,24 +576,35 @@ public sealed class ModelView : ReactiveObject, IViewFor<Model>
         set => ViewModel = (Model?)value;
     }}
 }}
-''')
+'''
             config = folder / "nuget.config"
-            run(["dotnet", "restore", str(project), "--configfile", str(config),
-                 f"-p:RestorePackagesPath={cache}"], output / f"{flavor}.restore.log", folder)
-            assets = json.loads((folder / "obj" / "project.assets.json").read_text())
-            (output / f"{flavor}.graph.json").write_text(json.dumps(assets, indent=2) + "\n")
-            verify_graph(assets, reactive, pins, version)
-            for input_id, input_version, input_hash in expected_inputs:
-                verify_restored_bytes(assets, input_id, input_version, input_hash)
-            run(["dotnet", "run", "--project", str(project), "--no-restore", "-c", "Release",
-                 f"-p:RestorePackagesPath={cache}"], output / f"{flavor}.runtime.log", folder)
-            if re.search(r"warning (?:CS8032|CS9057|CS8784|CS8785)\b", (output / f"{flavor}.runtime.log").read_text(errors="replace")):
-                raise ValueError("The consumer's compiler could not load or run the validation generator")
-            compiler = verify_compiler_inputs((folder / "obj" / "compiler-inputs.txt").read_text(encoding="utf-8-sig"))
-            report["checks"].append({"name": f"{flavor}-managed", "passed": True, **compiler})
-            write_report(output, report)
+            projects = {}
+            # One consumer per target the SDK can build: the pinned .NET 11 SDK runs net10.0 and net11.0,
+            # an older SDK band (--sdk 10.0.115) runs net10.0.
+            for framework in frameworks:
+                directory = folder / framework
+                directory.mkdir()
+                project = projects[framework] = directory / "Smoke.csproj"
+                project.write_text(project_text(framework))
+                (directory / "Program.cs").write_text(program)
+                label = f"{flavor}-{framework}"
+                run(["dotnet", "restore", str(project), "--configfile", str(config),
+                     f"-p:RestorePackagesPath={cache}"], output / f"{label}.restore.log", folder)
+                assets = json.loads((directory / "obj" / "project.assets.json").read_text())
+                (output / f"{label}.graph.json").write_text(json.dumps(assets, indent=2) + "\n")
+                verify_graph(assets, reactive, pins, version, framework)
+                for input_id, input_version, input_hash in expected_inputs:
+                    verify_restored_bytes(assets, input_id, input_version, input_hash)
+                run(["dotnet", "run", "--project", str(project), "--no-restore", "-c", "Release",
+                     f"-p:RestorePackagesPath={cache}"], output / f"{label}.runtime.log", folder)
+                if re.search(r"warning (?:CS8032|CS9057|CS8784|CS8785)\b", (output / f"{label}.runtime.log").read_text(errors="replace")):
+                    raise ValueError("The consumer's compiler could not load or run the validation generator")
+                compiler = verify_compiler_inputs((directory / "obj" / "compiler-inputs.txt").read_text(encoding="utf-8-sig"))
+                report["checks"].append({"name": f"{flavor}-managed-{framework}", "passed": True,
+                                         "framework": framework, **compiler})
+                write_report(output, report)
             code, text = run_expecting_failure(
-                ["dotnet", "build", str(project), "--no-restore", "-c", "Release", "--no-incremental",
+                ["dotnet", "build", str(projects[frameworks[0]]), "--no-restore", "-c", "Release", "--no-incremental",
                  f"-p:RestorePackagesPath={cache}", f"-p:CompilerApiVersion={UNSUPPORTED_COMPILER_API}"],
                 output / f"{flavor}.unsupported-compiler.log", folder)
             verify_unsupported_compiler(code, text)

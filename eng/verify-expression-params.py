@@ -80,6 +80,13 @@ def aot_evidence(project, gate, final=False):
     return evidence
 
 
+def PINS():
+    """The repository's central ReactiveUI and RunicArtifex.DynamicData pins (src/Directory.Packages.props)."""
+    root = Path(__file__).resolve().parent.parent
+    return {node.attrib["Include"].casefold(): node.attrib["Version"]
+            for node in ET.parse(root / "src" / "Directory.Packages.props").iter("PackageVersion")}
+
+
 def write_project(path, assembly, package_id, version, reactive, peer=None):
     project = ET.Element("Project", Sdk="Microsoft.NET.Sdk")
     properties = ET.SubElement(project, "PropertyGroup")
@@ -89,8 +96,10 @@ def write_project(path, assembly, package_id, version, reactive, peer=None):
     if reactive:
         ET.SubElement(properties, "DefineConstants").text = "$(DefineConstants);REACTIVE_SHIM"
     items = ET.SubElement(project, "ItemGroup")
-    for name, value in ((package_id, version), ("ReactiveUI" + (".Reactive" if reactive else ""), "26.0.1"),
-                        ("RunicArtifex.DynamicData" + (".Reactive" if reactive else ""), "10.0.0")):
+    pins = PINS()
+    suffix = ".Reactive" if reactive else ""
+    for name, value in ((package_id, version), (f"ReactiveUI{suffix}", pins[f"reactiveui{suffix}".casefold()]),
+                        (f"RunicArtifex.DynamicData{suffix}", pins[f"runicartifex.dynamicdata{suffix}".casefold()])):
         ET.SubElement(items, "PackageReference", Include=name, Version=value)
     if peer is not None:
         ET.SubElement(items, "Reference", Include=peer.stem, HintPath=str(peer))
